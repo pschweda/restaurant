@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+practice/
+artifacts/
+replay.html
+.pytest_cache/
