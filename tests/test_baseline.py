@@ -1,0 +1,50 @@
+"""Isolated smoke tests of the documented course interface."""
+import importlib.util
+import pathlib
+import sys
+import types
+import unittest
+from unittest.mock import patch
+
+
+class MockLieferant:
+    def __init__(self, name):
+        self.name = name
+
+
+def load_courier():
+    mock = types.ModuleType("lieferspiel")
+    mock.Lieferant = MockLieferant
+    mock.SPRIT_JE_ZELLE = 0.05
+    mock.ZENTRUM = (10, 10)
+    path = pathlib.Path(__file__).resolve().parents[1] / "mein_lieferant.py"
+    spec = importlib.util.spec_from_file_location("courier_under_test", path)
+    module = importlib.util.module_from_spec(spec)
+    with patch.dict(sys.modules, {"lieferspiel": mock}):
+        spec.loader.exec_module(module)
+    return module.MeinLieferant()
+
+
+class BaselineTests(unittest.TestCase):
+    def setUp(self):
+        self.courier = load_courier()
+
+    def test_price(self):
+        self.assertEqual(self.courier.preis_fuer(types.SimpleNamespace(eta=10), None), 3.5)
+
+    def test_wait(self):
+        self.assertEqual(self.courier.warteposition(None), (10, 10))
+
+    def test_observations(self):
+        order = types.SimpleNamespace(restaurant=(2, 3), minute=120)
+        self.assertIsNone(self.courier.auftrag_vergeben(order, types.SimpleNamespace(gewinner=None), None))
+        self.courier.auftrag_vergeben(order, types.SimpleNamespace(gewinner="Other"), None)
+        self.assertEqual(self.courier.restaurant_counts[(2, 3)], 2)
+        self.assertEqual(self.courier.hourly_counts[((2, 3), 2)], 2)
+        self.assertEqual(self.courier.orders_observed, 2)
+        self.assertEqual(self.courier.orders_expired, 1)
+        self.assertEqual(self.courier.orders_awarded, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
