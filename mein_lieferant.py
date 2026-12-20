@@ -55,7 +55,7 @@ class MeinLieferant(Lieferant):
 
     #Marge für die Lieferungen
     MARGIN = 3.0
-    ADJUSTED_MARGIN = self.MARGIN
+    ADJUSTED_MARGIN = MARGIN
 
     #Gewonnene Lieferungen bis zur Preiserhöhung
     WINSTREAK_MIN = 3
@@ -103,13 +103,18 @@ class MeinLieferant(Lieferant):
         key = (cell, hour)
         self.hourly_counts[key] = self.hourly_counts.get(key, 0) + 1
         self.orders_observed += 1
+        
+        #Win- und Losestreak Korrektur
         if vergabe.gewinner is None:
             self.orders_expired += 1
-        elif vergabe.gewinner == self.name:
-            self.orders_awarded += 1
-            self.winstreak += 1
-            self.losestreak = 0
-        else:
-            self.orders_lost += 1
-            self.winstreak = 0
-            self.losestreak +=1
+
+        if auftrag.nr in self.gebote:
+            if vergabe.gewinner == self.name:
+                self.orders_awarded += 1
+                self.winstreak += 1
+                self.losestreak = 0
+            else:
+                self.orders_lost += 1
+                self.winstreak = 0
+                self.losestreak +=1
+        self.gebote.discard(auftrag.nr)
