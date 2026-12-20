@@ -77,11 +77,20 @@ class MeinLieferant(Lieferant):
         MULTIPLIER = 0.05
 
         if self.winstreak >= self.WINSTREAK_MIN:
+            self.ADJUSTED_MARGIN *= (1 + MULTIPLIER)
+
+        elif self.losestreak >= 1:
+            self.ADJUSTED_MARGIN *= (1 - MULTIPLIER)
+
+        return round(SPRIT_JE_ZELLE * auftrag.eta + self.ADJUSTED_MARGIN,2    )
+
+        """
+        if self.winstreak >= self.WINSTREAK_MIN:
             self.ADJUSTED_MARGIN = self.ADJUSTED_MARGIN * (1+MULTIPLIER) ** (self.winstreak+1 - self.WINSTREAK_MIN)
         elif self.winstreak == 0 and self.orders_awarded > 0:
-            self.ADJUSTED_MARGIN = self.ADJUSTED_MARGIN * (1-MULTIPLIER) ** ()
+            self.ADJUSTED_MARGIN = self.ADJUSTED_MARGIN * (1-MULTIPLIER) ** (lose)
         return round(SPRIT_JE_ZELLE * auftrag.eta + self.ADJUSTED_MARGIN, 2)
-
+        """
     def warteposition(self, lage):
         """Fixed central location for a reproducible reference strategy."""
         return ZENTRUM
