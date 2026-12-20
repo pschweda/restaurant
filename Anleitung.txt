@@ -1,0 +1,23 @@
+Hallo Paul, hallo Alexander,
+
+hier ist euer Zugang zur Plattform für das Endprojekt „Food Delivery“:
+
+Website:      https://bangouro.com/kurs/
+Name:         Gruppe 7
+Zugangscode:  EMPG3BZ8
+
+Zum Anmelden braucht ihr nur den Code. Er gilt für eure ganze Gruppe, gebt ihn
+bitte nicht an andere weiter.
+
+So geht es los:
+1. Regeln lesen und das Übungspaket herunterladen (geht ohne Anmeldung).
+2. Euren Lieferanten mit dem Übungspaket am eigenen Rechner testen.
+3. Anmelden und die Python-Datei hochladen, höchstens 10 Uploads pro Tag.
+
+Nach jedem Upload seht ihr das Ergebnis und ein Replay. In der Rangliste steht
+euer bester Gewinn unter „Gruppe 7“, ohne eure Namen.
+
+Wenn etwas nicht funktioniert, antwortet einfach auf diese Mail.
+
+Viele Grüße
+Kai
