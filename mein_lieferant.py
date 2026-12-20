@@ -55,6 +55,7 @@ class MeinLieferant(Lieferant):
 
     #Marge für die Lieferungen
     MARGIN = 3.0
+    ADJUSTED_MARGIN = self.MARGIN
 
     #Gewonnene Lieferungen bis zur Preiserhöhung
     WINSTREAK_MIN = 3
@@ -68,18 +69,17 @@ class MeinLieferant(Lieferant):
         self.orders_lost = 0
         self.orders_expired = 0
         self.winstreak = 0
-        self.winstreak_min = 3
+        self.losestreak = 0
 
     def preis_fuer(self, auftrag, lage):
         """Use the course example's conservative ETA-based cost proxy."""
         #Erhoeht Margin basierend auf Winstreak
         MULTIPLIER = 0.05
-        ADJUSTED_MARGIN = MARGIN
 
-        if self.winstreak >= WINSTREAK_MIN:
-            ADJUSTED_MARGIN = ADJUSTED_MARGIN * (1+MULTIPLIER) ** (self.winstreak+1 - WINSTREAK_MIN)
-        elif self.winstreak = 0 and self.orders_awareded > 0:
-            ADJUSTED_MARGIN = ADJUSTED_MARGIN * (1-MULTIPLIER) ** (self.winstreak+1 - WINSTREAK_MIN)
+        if self.winstreak >= self.WINSTREAK_MIN:
+            self.ADJUSTED_MARGIN = self.ADJUSTED_MARGIN * (1+MULTIPLIER) ** (self.winstreak+1 - self.WINSTREAK_MIN)
+        elif self.winstreak == 0 and self.orders_awarded > 0:
+            self.ADJUSTED_MARGIN = self.ADJUSTED_MARGIN * (1-MULTIPLIER) ** ()
         return round(SPRIT_JE_ZELLE * auftrag.eta + self.ADJUSTED_MARGIN, 2)
 
     def warteposition(self, lage):
@@ -99,6 +99,8 @@ class MeinLieferant(Lieferant):
         elif vergabe.gewinner == self.name:
             self.orders_awarded += 1
             self.winstreak += 1
+            self.losestreak = 0
         else:
             self.orders_lost += 1
             self.winstreak = 0
+            self.losestreak +=1
