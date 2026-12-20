@@ -1,22 +1,55 @@
 # Restaurant — Food Delivery: Location and Pricing
 
-University Python final project. Objective: maximize delivery revenue minus fuel costs in unknown competitive markets.
+Python-Endprojekt der Universität Duisburg-Essen: Entwicklung eines lernenden Lieferanten für eine stochastische, kompetitive Lieferdienstsimulation.
 
-## Setup
-Python 3.10+; no third-party dependencies. Obtain the official practice package separately and extract its files into `practice/`. Copy `mein_lieferant.py` into that directory, then run from there:
+## Ziel
 
-```powershell
-python spiel_lokal.py mein_lieferant.py
-python spiel_lokal.py mein_lieferant.py --tage 100
+**Maximiere den kumulierten Gewinn (Lieferumsatz minus Spritkosten)** über alle Simulationstage. Der Lieferant soll Nachfrage aus laufenden Bestellungen lernen, geeignete Wartepositionen wählen und profitable, konkurrenzfähige Gebote abgeben. Entscheidend ist die Leistung in unbekannten Märkten, nicht die Optimierung auf einen einzelnen lokalen Lauf.
+
+## Schnellstart
+
+Python 3.10+; keine Drittanbieter-Pakete erforderlich. Das offizielle Übungspaket befindet sich bereits in `uebungspaket/`. Alle Befehle ab Repository-Wurzel:
+
+```bash
+python -m unittest discover -s tests -v
+cd uebungspaket
+python spiel_lokal.py
+python spiel_lokal.py ../mein_lieferant.py
+python spiel_lokal.py ../mein_lieferant.py --tage 100 --seed 3
+python spiel_lokal.py ../mein_lieferant.py --kein-browser
 ```
 
-Run isolated contract tests from the repository root with `python -m unittest discover -s tests -v`. These use a mock interface, not the official simulator.
+Der lokale Start simuliert standardmäßig 20 Tage gegen drei Kurs-Bots und erzeugt `uebungspaket/replay.html` mit Ergebnistabelle und animierter Stadt. `--kein-browser` unterdrückt nur das automatische Öffnen.
 
-## Submission
-Upload only `mein_lieferant.py`. It must define `MeinLieferant(Lieferant)` with `preis_fuer`, `warteposition`, and `auftrag_vergeben`. No files, network, threads, or external dependencies in the submitted code. Limits: 2 seconds per call, 45 seconds total. Platform: https://bangouro.com/kurs (10 uploads/group/day).
+Für automatisierte, reproduzierbare Vergleiche ohne Replay-Erzeugung (aus `uebungspaket/`):
 
-## Development
-Start from a transparent cost-plus baseline; measure profit, revenue, fuel and orders before tuning. Compare 100-day runs; keep parameters and results in experiment notes. Learn demand and competition from public observations only. Never hardcode practice-city coordinates or peak times. See `docs/strategy.md`.
+```bash
+python -m lieferspiel.lauf --submission ../mein_lieferant.py --name Du --tage 100 --seed 3 --out ergebnis.json
+```
 
-## Status
-Initial implementation is provisional until tested with the official practice package. Presentation: 2027-02-01; code deadline not yet announced in the supplied case. Q&A: 2026-12-14.
+Die JSON-Ausgabe enthält Gewinn, Umsatz, Sprit, Aufträge, Tagesgewinne und Markt-Servierquote. Lokale Ergebnisdateien nicht einchecken; für Serienläufe den ignorierten Ordner `artifacts/` verwenden.
+
+## Dokumentation und Projektstruktur
+
+| Pfad | Zweck |
+|---|---|
+| [docs/simulation.md](docs/simulation.md) | Spielregeln, Simulationsablauf, Datenschnittstelle, Architektur und Bewertung |
+| [docs/strategy.md](docs/strategy.md) | Strategie, Entwicklungsreihenfolge, Hypothesen und Auswahlkriterien |
+| [experiments/README.md](experiments/README.md) | Benchmark-Protokoll, Ausgangswerte und Versuchsplan |
+| [mein_lieferant.py](mein_lieferant.py) | Unsere einzige Abgabedatei: Klasse `MeinLieferant` |
+| [uebungspaket/README.md](uebungspaket/README.md) | Originalanleitung des Kurses |
+| `uebungspaket/lieferspiel/` | Offizielle lokale Simulationsengine (unverändert lassen) |
+| `tests/test_baseline.py` | Isolierte Vertragstests mit Mock-Schnittstelle, kein Ersatz für Simulationsläufe |
+
+## Abgabe und Bewertung
+
+Nur `mein_lieferant.py` hochladen. Klasse `MeinLieferant(Lieferant)` mit `preis_fuer`, `warteposition` und `auftrag_vergeben`; nur Python-Standardbibliothek und öffentliche Kursschnittstelle, kein Datei-/Netzwerkzugriff, keine Threads. Maximal 2 s je Methodenaufruf und 45 s insgesamt auf der Plattform.
+
+[Kursplattform](https://bangouro.com/kurs/): 20 Tage gegen die drei Bots; höchstens 10 Uploads je Gruppe und Tag, nur ein laufender Versuch gleichzeitig. Finale: 100 Tage gegen andere Gruppen mit neuen Zufallszahlen. Zugangsdaten nicht in die Dokumentation, den Quellcode oder das Repository aufnehmen.
+
+## Stand
+
+- Die bestehende Referenzstrategie verwendet ETA-basierte Kosten plus 3 € Marge und wartet in der Stadtmitte. Sie sammelt Restaurant- und Stundenhäufigkeiten, verwendet diese jedoch noch nicht.
+- Drei isolierte Tests und lokale Läufe über 20 und 100 Tage erfolgreich; Ergebnisse im [Benchmark-Protokoll](experiments/README.md). Noch keine bestätigte Server- oder Turnierleistung.
+- Nächster Schritt: Nachfragebeobachtungen für die Warteposition nutzen und anschließend Preisberechnung verbessern.
+- Präsentation laut bisheriger Projektdokumentation: 01.02.2027; Q&A: 14.12.2026. Abgabefrist für Code/Interview bislang nicht bestätigt.
