@@ -86,16 +86,22 @@ class MeinLieferant(Lieferant):
 
         #Aufnahme der Gebotsnummer zur Überprüfung ob das Gebot gewonnen wurde    
         self.gebote.add(auftrag.nr)
-        
-        return round(SPRIT_JE_ZELLE * auftrag.eta + self.ADJUSTED_MARGIN,2    )
 
         """
+        Alter Version von der Winstreakermittlung
         if self.winstreak >= self.WINSTREAK_MIN:
             self.ADJUSTED_MARGIN = self.ADJUSTED_MARGIN * (1+MULTIPLIER) ** (self.winstreak+1 - self.WINSTREAK_MIN)
         elif self.winstreak == 0 and self.orders_awarded > 0:
             self.ADJUSTED_MARGIN = self.ADJUSTED_MARGIN * (1-MULTIPLIER) ** (lose)
         return round(SPRIT_JE_ZELLE * auftrag.eta + self.ADJUSTED_MARGIN, 2)
         """
+        
+        """
+        Archiviert weil es die Leistung verschlechtert
+        return round(SPRIT_JE_ZELLE * auftrag.eta + self.ADJUSTED_MARGIN,2)
+        """
+        return round(SPRIT_JE_ZELLE * auftrag.eta + self.MARGIN,2)
+     
     def warteposition(self, lage):
         """Fixed central location for a reproducible reference strategy."""
         return ZENTRUM
