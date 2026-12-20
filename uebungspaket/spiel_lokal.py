@@ -22,7 +22,7 @@ ANSICHT = "replay.html"
 
 def main():
     argumente = sys.argv[1:]
-    datei = "beispiel_lieferant.py"
+    datei = "mein_lieferant.py"
     if argumente and not argumente[0].startswith("-"):
         datei = argumente.pop(0)
     browser = "--kein-browser" not in argumente
