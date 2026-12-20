@@ -68,11 +68,19 @@ class MeinLieferant(Lieferant):
         self.orders_lost = 0
         self.orders_expired = 0
         self.winstreak = 0
+        self.winstreak_min = 3
 
     def preis_fuer(self, auftrag, lage):
         """Use the course example's conservative ETA-based cost proxy."""
+        #Erhoeht Margin basierend auf Winstreak
+        MULTIPLIER = 0.05
+        ADJUSTED_MARGIN = MARGIN
 
-        return round(SPRIT_JE_ZELLE * auftrag.eta + self.MARGIN, 2)
+        if self.winstreak >= WINSTREAK_MIN:
+            ADJUSTED_MARGIN = ADJUSTED_MARGIN * (1+MULTIPLIER) ** (self.winstreak+1 - WINSTREAK_MIN)
+        elif self.winstreak = 0 and self.orders_awareded > 0:
+            ADJUSTED_MARGIN = ADJUSTED_MARGIN * (1-MULTIPLIER) ** (self.winstreak+1 - WINSTREAK_MIN)
+        return round(SPRIT_JE_ZELLE * auftrag.eta + self.ADJUSTED_MARGIN, 2)
 
     def warteposition(self, lage):
         """Fixed central location for a reproducible reference strategy."""
