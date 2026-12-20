@@ -68,6 +68,8 @@ class MeinLieferant(Lieferant):
         self.orders_awarded = 0
         self.orders_lost = 0
         self.orders_expired = 0
+        #Zwischenspeicher von Gebotsnummern für die Winstreakermittlung
+        self.gebote = set()
         self.winstreak = 0
         self.losestreak = 0
 
@@ -82,6 +84,9 @@ class MeinLieferant(Lieferant):
         elif self.losestreak >= 1:
             self.ADJUSTED_MARGIN *= (1 - MULTIPLIER)
 
+        #Aufnahme der Gebotsnummer zur Überprüfung ob das Gebot gewonnen wurde    
+        self.gebote.add(auftrag.nr)
+        
         return round(SPRIT_JE_ZELLE * auftrag.eta + self.ADJUSTED_MARGIN,2    )
 
         """
