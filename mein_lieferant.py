@@ -53,7 +53,11 @@ from lieferspiel import Lieferant, SPRIT_JE_ZELLE, ZENTRUM
 class MeinLieferant(Lieferant):
     """Cost-plus baseline; observations persist across simulated days."""
 
+    #Marge für die Lieferungen
     MARGIN = 3.0
+
+    #Gewonnene Lieferungen bis zur Preiserhöhung
+    WINSTREAK_MIN = 3
 
     def __init__(self):
         super().__init__("Restaurant")
@@ -61,10 +65,13 @@ class MeinLieferant(Lieferant):
         self.hourly_counts = {}
         self.orders_observed = 0
         self.orders_awarded = 0
+        self.orders_lost = 0
         self.orders_expired = 0
+        self.winstreak = 0
 
     def preis_fuer(self, auftrag, lage):
         """Use the course example's conservative ETA-based cost proxy."""
+
         return round(SPRIT_JE_ZELLE * auftrag.eta + self.MARGIN, 2)
 
     def warteposition(self, lage):
@@ -81,5 +88,9 @@ class MeinLieferant(Lieferant):
         self.orders_observed += 1
         if vergabe.gewinner is None:
             self.orders_expired += 1
-        else:
+        elif vergabe.gewinner == self.name:
             self.orders_awarded += 1
+            self.winstreak += 1
+        else:
+            self.orders_lost += 1
+            self.winstreak = 0
