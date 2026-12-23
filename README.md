@@ -56,6 +56,12 @@ python spiel_lokal.py ../lieferanten/mein_lieferant.py ../lieferanten/mein_liefe
 
 Die Erweiterung ist nur für lokale Experimente. Auf der Kursplattform weiterhin je Upload eine einzelne Strategie-Datei einreichen.
 
+## Feste Baseline und Winstreak-Experiment
+
+Die ursprüngliche feste Preisstrategie liegt in `lieferanten/mein_lieferant.py`: ETA-basierte Fahrtkosten plus 3 € Marge, Rückkehr zur Stadtmitte. Die bisherige Gebotserfassung bleibt zur vergleichbaren Statistik bestehen, die Winstreak-Logik wurde daraus vollständig entfernt.
+
+`lieferanten/mein_lieferant_winstreak.py` enthält den historischen dynamischen Versuch als eigenständige Strategie: ab drei Siegen in Folge +5 % Marge pro Gebot, ab einem Verlust −5 %. Die gespeicherte Marge fließt tatsächlich in den Preis ein. Die bekannte Schwäche (starker Margenverfall) bleibt bewusst unverändert, damit das Experiment reproduzierbar ist. Beide Varianten und die Radiusstrategie nehmen standardmäßig am lokalen Lauf teil. Für isolierte Vergleiche einzelne Dateipfade auswählen.
+
 ## Temporäre Radius-Teststrategie
 
 `mein_lieferant_radius.py` ist eine separate Experimentdatei (ebenfalls Klasse `MeinLieferant`). Die ursprüngliche Preisformel `0.05 * ETA + 3.0` bleibt unverändert. Ein Gebot wird ausschließlich abgegeben, wenn die Manhattan-Distanz von der **aktuellen Position** zum Restaurant höchstens `GEBOTSRADIUS` (Startwert: 8 Zellen) beträgt. Der Radius bezieht sich nicht auf das Lieferziel, die ETA oder das Ende der Warteschlange. Die Manhattan-Distanz wird direkt mit Python berechnet (`abs(x_lieferant - x_restaurant) + abs(y_lieferant - y_restaurant)`), ohne Import einer zusätzlichen Hilfsfunktion oder Änderungen am Kurspaket.
@@ -79,6 +85,7 @@ Variiere anschließend `GEBOTSRADIUS` (z. B. 4, 6, 8, 10) und teste die Warteopt
 | [docs/strategy.md](docs/strategy.md) | Strategie, Entwicklungsreihenfolge, Hypothesen und Auswahlkriterien |
 | [experiments/README.md](experiments/README.md) | Benchmark-Protokoll, Ausgangswerte und Versuchsplan |
 | [lieferanten/mein_lieferant.py](lieferanten/mein_lieferant.py) | Bisherige Hauptstrategie: Klasse `MeinLieferant` |
+| [lieferanten/mein_lieferant_winstreak.py](lieferanten/mein_lieferant_winstreak.py) | Historischer Winstreak-Versuch mit dynamischer Marge |
 | [lieferanten/mein_lieferant_radius.py](lieferanten/mein_lieferant_radius.py) | Temporäre Radius-Testvariante, nicht die endgültige Abgabe |
 | [uebungspaket/README.md](uebungspaket/README.md) | Originalanleitung des Kurses |
 | `uebungspaket/lieferspiel/` | Offizieller Simulationskern; lokale Erweiterung nur in der CLI und Replay-Anzeige |
