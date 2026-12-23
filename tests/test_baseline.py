@@ -30,20 +30,25 @@ class BaselineTests(unittest.TestCase):
         self.courier = load_courier()
 
     def test_price(self):
-        self.assertEqual(self.courier.preis_fuer(types.SimpleNamespace(eta=10), None), 3.5)
+        self.assertEqual(self.courier.preis_fuer(types.SimpleNamespace(eta=10, nr=1), None), 3.5)
 
     def test_wait(self):
         self.assertEqual(self.courier.warteposition(None), (10, 10))
 
     def test_observations(self):
-        order = types.SimpleNamespace(restaurant=(2, 3), minute=120)
+        order = types.SimpleNamespace(restaurant=(2, 3), minute=120, nr=1, eta=10)
+        self.courier.preis_fuer(order, None)
         self.assertIsNone(self.courier.auftrag_vergeben(order, types.SimpleNamespace(gewinner=None), None))
-        self.courier.auftrag_vergeben(order, types.SimpleNamespace(gewinner="Other"), None)
+        order.nr = 2
+        self.courier.preis_fuer(order, None)
+        self.courier.auftrag_vergeben(order, types.SimpleNamespace(gewinner=self.courier.name), None)
         self.assertEqual(self.courier.restaurant_counts[(2, 3)], 2)
         self.assertEqual(self.courier.hourly_counts[((2, 3), 2)], 2)
         self.assertEqual(self.courier.orders_observed, 2)
         self.assertEqual(self.courier.orders_expired, 1)
         self.assertEqual(self.courier.orders_awarded, 1)
+        self.assertEqual(self.courier.orders_lost, 1)
+        self.assertFalse(self.courier.gebote)
 
 
 if __name__ == "__main__":
