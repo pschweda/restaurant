@@ -16,7 +16,7 @@ class RadiusTests(unittest.TestCase):
     def setUp(self):
         self.bot = MeinLieferant()
         self.bot.GEBOTSRADIUS = 5
-        self.lage = SimpleNamespace(position=(10, 10))
+        self.lage = SimpleNamespace(position=(10, 10), tag=1, minute=120)
 
     def order(self, cell, nr=1, eta=20):
         return Auftrag(nr=nr, minute=120, restaurant=cell, ziel=(10, 11), eta=eta)
@@ -43,7 +43,7 @@ class RadiusTests(unittest.TestCase):
             "radius_without_manhattan", ROOT / "lieferanten" / "mein_lieferant_radius.py"
         )
         module = importlib.util.module_from_spec(spec)
-        with patch.dict(sys.modules, {"lieferspiel": package}):
+        with patch.dict(sys.modules, {"lieferspiel": package}), patch.object(sys, "path", [str(ROOT / "lieferanten"), *sys.path]):
             spec.loader.exec_module(module)
             bot = module.MeinLieferant()
             bot.GEBOTSRADIUS = 5
@@ -69,6 +69,8 @@ class RadiusTests(unittest.TestCase):
         self.assertEqual(self.bot.orders_skipped, 1)
         self.assertEqual(self.bot.orders_expired, 1)
         self.assertEqual(self.bot.orders_observed, 2)
+        # Auch eine ausgelassene Bestellung muss die Nachfragehistorie beeinflussen.
+        self.assertEqual(self.bot.nachfrage_prognose(SimpleNamespace(tag=2, minute=0))[2][(0, 0)], 1.0)
         self.assertFalse(self.bot.gebote)
 
     def test_lost_bid_counts_and_fixed_margin_does_not_change(self):

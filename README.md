@@ -31,7 +31,7 @@ Die JSON-Ausgabe enthält Gewinn, Umsatz, Sprit, Aufträge, Tagesgewinne und Mar
 
 ## Automatischer Lieferantenordner
 
-Alle eigenen Strategien liegen in `lieferanten/`. Bei einem Start ohne Dateipfade werden sämtliche direkt darin liegenden `.py`-Dateien alphabetisch geladen. Jede Datei muss ihre eigene Klasse `MeinLieferant` enthalten und unabhängig als einzelne Kursabgabe verwendbar sein. Neue Varianten einfach dort anlegen; keine Änderung an `spiel_lokal.py` nötig. Dateien mit führendem Unterstrich (z. B. `_archiv.py`) werden übersprungen; Unterordner und andere Dateitypen ebenfalls. Ein leerer Ordner führt zu einer verständlichen Fehlermeldung.
+Alle eigenen Strategien liegen in `lieferanten/`. Bei einem Start ohne Dateipfade werden sämtliche direkt darin liegenden `.py`-Dateien alphabetisch geladen. Jede Datei muss ihre eigene Klasse `MeinLieferant` enthalten. Für die Kursabgabe wird der gemeinsame Nachfragebaustein per Export eingebettet. Neue Varianten einfach dort anlegen; keine Änderung an `spiel_lokal.py` nötig. Dateien mit führendem Unterstrich (z. B. `_archiv.py`) werden übersprungen; Unterordner und andere Dateitypen ebenfalls. Ein leerer Ordner führt zu einer verständlichen Fehlermeldung.
 
 ```bash
 python spiel_lokal.py --tage 100 --seed 3
@@ -55,6 +55,22 @@ python spiel_lokal.py ../lieferanten/mein_lieferant.py ../lieferanten/mein_liefe
 `--kein-browser` funktioniert weiterhin. `--out ergebnis.json` speichert die Resultate inklusive `gewinn_pro_tag_alle` bei mehreren Einreichungen. Durch die zusätzliche Konkurrenz verändert sich auch die Nachfrage (erwartete Bestellungen pro Lieferant); für isolierte Strategievergleiche weiterhin einzelne Läufe mit identischer Teilnehmerzahl, Markt und Seed verwenden.
 
 Die Erweiterung ist nur für lokale Experimente. Auf der Kursplattform weiterhin je Upload eine einzelne Strategie-Datei einreichen.
+
+## Gemeinsame Nachfrageprognose
+
+Alle eigenen Lieferanten importieren `lieferanten/_nachfrage.py`. Jede Instanz speichert ihre eigene Historie und beobachtet alle Aufträge über `auftrag_vergeben()`, einschließlich nicht abgegebener und verfallener Gebote. Der Unterstrich verhindert, dass das Hilfsmodul als Lieferant geladen wird.
+
+`self.nachfrage_prognose(lage)` liefert ein Dictionary `Stunde -> Restaurant -> erwartete Bestellungen je Stunde` für die zwölf Simulationsstunden. Alle vollständig beobachteten Stunden seit Tag 1 werden gleichgewichtet; auch Stunden ohne Nachfrage zählen im Nenner. Eine noch laufende Stunde wird ausgeschlossen. `None` bedeutet keine vollständigen Beobachtungsperioden, `0.0` bedeutet keine Bestellungen in beobachteten Perioden. Nur bisher beobachtete Restaurants werden bewertet. Die bestehenden Preis-, Radius- und Warteentscheidungen bleiben unverändert.
+
+### Export zur Kursplattform
+
+Die Plattform erlaubt nur eine Python-Datei. Deshalb vor dem Upload vom Repository-Stamm aus ausführen:
+
+```bash
+python scripts/export_lieferant.py lieferanten/mein_lieferant.py
+```
+
+Die eigenständige Datei unter `artifacts/abgabe/mein_lieferant.py` enthält die gemeinsame Klasse direkt und benötigt keinen lokalen Modulimport. Nur diese exportierte Datei hochladen. Das Exportscript ist ein separates lokales Werkzeug, nicht Teil der Abgabe.
 
 ## Feste Baseline und Winstreak-Experiment
 
@@ -87,13 +103,15 @@ Variiere anschließend `GEBOTSRADIUS` (z. B. 4, 6, 8, 10) und teste die Warteopt
 | [lieferanten/mein_lieferant.py](lieferanten/mein_lieferant.py) | Bisherige Hauptstrategie: Klasse `MeinLieferant` |
 | [lieferanten/mein_lieferant_winstreak.py](lieferanten/mein_lieferant_winstreak.py) | Historischer Winstreak-Versuch mit dynamischer Marge |
 | [lieferanten/mein_lieferant_radius.py](lieferanten/mein_lieferant_radius.py) | Temporäre Radius-Testvariante, nicht die endgültige Abgabe |
+| [lieferanten/_nachfrage.py](lieferanten/_nachfrage.py) | Gemeinsame stündliche Nachfragehistorie und Prognose |
+| [scripts/export_lieferant.py](scripts/export_lieferant.py) | Eigenständige Abgabedatei aus einer lokalen Strategie erzeugen |
 | [uebungspaket/README.md](uebungspaket/README.md) | Originalanleitung des Kurses |
 | `uebungspaket/lieferspiel/` | Offizieller Simulationskern; lokale Erweiterung nur in der CLI und Replay-Anzeige |
 | `tests/test_baseline.py` | Isolierte Vertragstests mit Mock-Schnittstelle, kein Ersatz für Simulationsläufe |
 
 ## Abgabe und Bewertung
 
-Nur die ausgewählte eigenständige Strategie-Datei aus `lieferanten/` hochladen, nicht den Ordner oder Simulator. Klasse `MeinLieferant(Lieferant)` mit `preis_fuer`, `warteposition` und `auftrag_vergeben`; nur Python-Standardbibliothek und öffentliche Kursschnittstelle, kein Datei-/Netzwerkzugriff, keine Threads. Maximal 2 s je Methodenaufruf und 45 s insgesamt auf der Plattform.
+Nur die mit dem Exportscript erzeugte einzelne Strategie-Datei aus `artifacts/abgabe/` hochladen, nicht den Ordner oder Simulator. Klasse `MeinLieferant(Lieferant)` mit `preis_fuer`, `warteposition` und `auftrag_vergeben`; nur Python-Standardbibliothek und öffentliche Kursschnittstelle, kein Datei-/Netzwerkzugriff, keine Threads. Maximal 2 s je Methodenaufruf und 45 s insgesamt auf der Plattform.
 
 [Kursplattform](https://bangouro.com/kurs/): 20 Tage gegen die drei Bots; höchstens 10 Uploads je Gruppe und Tag, nur ein laufender Versuch gleichzeitig. Finale: 100 Tage gegen andere Gruppen mit neuen Zufallszahlen. Zugangsdaten nicht in die Dokumentation, den Quellcode oder das Repository aufnehmen.
 

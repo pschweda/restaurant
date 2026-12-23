@@ -22,7 +22,8 @@ from .lieferant import Lieferant
 from .motor import FehlerImLieferanten, Motor
 
 
-def lade_submission(pfad: str, name: str, modulname: str = "einreichung") -> Lieferant:
+def lade_submission(pfad: str, name: str, modulname: str = "einreichung",
+                    lokale_importe: bool = False) -> Lieferant:
     # Eigene Modulnamen verhindern, dass mehrere Einreichungen einander überschreiben.
     # Der bisherige Modulname bleibt für Einzel- und Serverläufe unverändert.
     spec = importlib.util.spec_from_file_location(modulname, pfad)
@@ -30,7 +31,17 @@ def lade_submission(pfad: str, name: str, modulname: str = "einreichung") -> Lie
         raise SystemExit(f"Kann die Abgabedatei nicht laden: {pfad}")
     modul = importlib.util.module_from_spec(spec)
     sys.modules[modulname] = modul
-    spec.loader.exec_module(modul)
+    # Nur die lokale CLI darf gemeinsam genutzte Module neben der Strategie
+    # importieren. Die Server-/Sandbox-Schnittstelle bleibt unverändert.
+    if lokale_importe:
+        bisheriger_pfad = sys.path[:]
+        sys.path.insert(0, str(Path(pfad).resolve().parent))
+        try:
+            spec.loader.exec_module(modul)
+        finally:
+            sys.path[:] = bisheriger_pfad
+    else:
+        spec.loader.exec_module(modul)
     klasse = getattr(modul, "MeinLieferant", None)
     if klasse is None:
         raise SystemExit(
@@ -101,11 +112,11 @@ def hauptprogramm(argv=None) -> int:
             # Einzellauf bleibt kompatibel; mehrere Dateien erhalten Namen
             # aus dem jeweiligen Dateinamen und getrennte Python-Module.
             if len(args.submission) == 1:
-                lieferanten.append(lade_submission(args.submission[0], args.name))
+                lieferanten.append(lade_submission(args.submission[0], args.name, lokale_importe=True))
             else:
                 for i, pfad in enumerate(args.submission, start=1):
                     lieferanten.append(lade_submission(
-                        pfad, Path(pfad).stem, f"einreichung_{i}"))
+                        pfad, Path(pfad).stem, f"einreichung_{i}", lokale_importe=True))
         elif args.fern:
             stopp = shlex.split(args.fern_stopp) if args.fern_stopp else None
             fern = FernLieferant(shlex.split(args.fern),

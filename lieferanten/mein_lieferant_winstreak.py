@@ -48,6 +48,7 @@
 #
 """Teststrategie: dynamische Marge anhand der bisherigen Winstreak-Logik."""
 from lieferspiel import Lieferant, SPRIT_JE_ZELLE, ZENTRUM
+from _nachfrage import NachfrageHistorie
 
 
 class MeinLieferant(Lieferant):
@@ -60,8 +61,11 @@ class MeinLieferant(Lieferant):
 
     def __init__(self):
         super().__init__("Winstreak")
-        self.restaurant_counts = {}
-        self.hourly_counts = {}
+        # Gemeinsamer Berechnungsbaustein, aber eigener Lernzustand pro Instanz.
+        self.nachfrage = NachfrageHistorie()
+        # Bisherige Statistiknamen als Referenzen auf dieselben Zähler erhalten.
+        self.restaurant_counts = self.nachfrage.restaurant_counts
+        self.hourly_counts = self.nachfrage.hourly_counts
         self.orders_observed = 0
         self.orders_awarded = 0
         self.orders_lost = 0
@@ -90,13 +94,14 @@ class MeinLieferant(Lieferant):
         """Wie in der ursprünglichen Strategie zur Stadtmitte zurückkehren."""
         return ZENTRUM
 
+    def nachfrage_prognose(self, lage):
+        """Erwartete Bestellungen je Restaurant und Stunde abrufen."""
+        return self.nachfrage.prognose(lage)
+
     def auftrag_vergeben(self, auftrag, vergabe, lage):
         """Alle Bestellungen beobachten und eigene Gebote auswerten."""
-        cell = auftrag.restaurant
-        hour = auftrag.minute // 60
-        self.restaurant_counts[cell] = self.restaurant_counts.get(cell, 0) + 1
-        key = (cell, hour)
-        self.hourly_counts[key] = self.hourly_counts.get(key, 0) + 1
+        # Nachfrage immer erfassen, auch bei Nichtgebot oder Verfall.
+        self.nachfrage.beobachte(auftrag, lage)
         self.orders_observed += 1
 
         # Marktweit verfallene Bestellungen getrennt von eigenen Verlusten zählen.

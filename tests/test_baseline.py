@@ -20,7 +20,7 @@ def load_courier():
     path = pathlib.Path(__file__).resolve().parents[1] / "lieferanten" / "mein_lieferant.py"
     spec = importlib.util.spec_from_file_location("courier_under_test", path)
     module = importlib.util.module_from_spec(spec)
-    with patch.dict(sys.modules, {"lieferspiel": mock}):
+    with patch.dict(sys.modules, {"lieferspiel": mock}), patch.object(sys, "path", [str(path.parent), *sys.path]):
         spec.loader.exec_module(module)
     return module.MeinLieferant()
 
@@ -38,7 +38,7 @@ class BaselineTests(unittest.TestCase):
             order = types.SimpleNamespace(nr=nr, eta=10, restaurant=(2, 3), minute=120)
             self.assertEqual(self.courier.preis_fuer(order, None), 3.5)
             winner = self.courier.name if nr > 6 else "Other"
-            self.courier.auftrag_vergeben(order, types.SimpleNamespace(gewinner=winner), None)
+            self.courier.auftrag_vergeben(order, types.SimpleNamespace(gewinner=winner), types.SimpleNamespace(tag=1, minute=120))
         self.assertEqual(self.courier.preis_fuer(types.SimpleNamespace(nr=13, eta=10), None), 3.5)
         self.assertFalse(hasattr(self.courier, "ADJUSTED_MARGIN"))
 
@@ -48,10 +48,10 @@ class BaselineTests(unittest.TestCase):
     def test_observations(self):
         order = types.SimpleNamespace(restaurant=(2, 3), minute=120, nr=1, eta=10)
         self.courier.preis_fuer(order, None)
-        self.assertIsNone(self.courier.auftrag_vergeben(order, types.SimpleNamespace(gewinner=None), None))
+        self.assertIsNone(self.courier.auftrag_vergeben(order, types.SimpleNamespace(gewinner=None), types.SimpleNamespace(tag=1, minute=120)))
         order.nr = 2
         self.courier.preis_fuer(order, None)
-        self.courier.auftrag_vergeben(order, types.SimpleNamespace(gewinner=self.courier.name), None)
+        self.courier.auftrag_vergeben(order, types.SimpleNamespace(gewinner=self.courier.name), types.SimpleNamespace(tag=1, minute=120))
         self.assertEqual(self.courier.restaurant_counts[(2, 3)], 2)
         self.assertEqual(self.courier.hourly_counts[((2, 3), 2)], 2)
         self.assertEqual(self.courier.orders_observed, 2)
