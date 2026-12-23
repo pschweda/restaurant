@@ -60,7 +60,7 @@ Die Erweiterung ist nur für lokale Experimente. Auf der Kursplattform weiterhin
 
 Alle eigenen Lieferanten importieren `lieferanten/_nachfrage.py`. Jede Instanz speichert ihre eigene Historie und beobachtet alle Aufträge über `auftrag_vergeben()`, einschließlich nicht abgegebener und verfallener Gebote. Der Unterstrich verhindert, dass das Hilfsmodul als Lieferant geladen wird.
 
-`self.nachfrage_prognose(lage)` liefert ein Dictionary `Stunde -> Restaurant -> erwartete Bestellungen je Stunde` für die zwölf Simulationsstunden. Alle vollständig beobachteten Stunden seit Tag 1 werden gleichgewichtet; auch Stunden ohne Nachfrage zählen im Nenner. Eine noch laufende Stunde wird ausgeschlossen. `None` bedeutet keine vollständigen Beobachtungsperioden, `0.0` bedeutet keine Bestellungen in beobachteten Perioden. Nur bisher beobachtete Restaurants werden bewertet. Die bestehenden Preis-, Radius- und Warteentscheidungen bleiben unverändert.
+`self.nachfrage_prognose(lage)` liefert ein Dictionary `Stunde -> Restaurant -> erwartete Bestellungen je Stunde` für die zwölf Simulationsstunden. Alle vollständig beobachteten Stunden seit Tag 1 werden gleichgewichtet; auch Stunden ohne Nachfrage zählen im Nenner. Eine noch laufende Stunde wird ausgeschlossen. `None` bedeutet keine vollständigen Beobachtungsperioden, `0.0` bedeutet keine Bestellungen in beobachteten Perioden. Nur bisher beobachtete Restaurants werden bewertet. Die bisherigen drei Lieferanten bleiben in ihren Preis-, Radius- und Warteentscheidungen unverändert; die beiden dynamischen Varianten nutzen die Prognose zur Wahl der Warteposition.
 
 ### Export zur Kursplattform
 
@@ -76,7 +76,20 @@ Die eigenständige Datei unter `artifacts/abgabe/mein_lieferant.py` enthält die
 
 Die ursprüngliche feste Preisstrategie liegt in `lieferanten/mein_lieferant.py`: ETA-basierte Fahrtkosten plus 3 € Marge, Rückkehr zur Stadtmitte. Die bisherige Gebotserfassung bleibt zur vergleichbaren Statistik bestehen, die Winstreak-Logik wurde daraus vollständig entfernt.
 
-`lieferanten/mein_lieferant_winstreak.py` enthält den historischen dynamischen Versuch als eigenständige Strategie: ab drei Siegen in Folge +5 % Marge pro Gebot, ab einem Verlust −5 %. Die gespeicherte Marge fließt tatsächlich in den Preis ein. Die bekannte Schwäche (starker Margenverfall) bleibt bewusst unverändert, damit das Experiment reproduzierbar ist. Beide Varianten und die Radiusstrategie nehmen standardmäßig am lokalen Lauf teil. Für isolierte Vergleiche einzelne Dateipfade auswählen.
+`lieferanten/mein_lieferant_winstreak.py` enthält den historischen dynamischen Versuch als eigenständige Strategie: ab drei Siegen in Folge +5 % Marge pro Gebot, ab einem Verlust −5 %. Die gespeicherte Marge fließt tatsächlich in den Preis ein. Die bekannte Schwäche (starker Margenverfall) bleibt bewusst unverändert, damit das Experiment reproduzierbar ist. Alle fünf eigenen Strategien nehmen standardmäßig am lokalen Lauf teil. Für isolierte Vergleiche einzelne Dateipfade auswählen.
+
+## Dynamische Radius-Standortoptimierung
+
+Zwei neue Lieferanten vergleichen dieselbe Wartepositionsoptimierung mit und ohne Distanzgewicht:
+
+- `mein_lieferant_radius_dynamisch.py`: `DISTANCE_WEIGHT = 0.0`, Summe der prognostizierten Bestellungen im Radius.
+- `mein_lieferant_radius_gewichtet.py`: `DISTANCE_WEIGHT = 0.2`, Beitrag je Restaurant = erwartete Bestellungen / (1 + 0.2 × Manhattan-Distanz).
+
+Beide verwenden `GEBOTSRADIUS = 8`, `FORECAST_MINUTES = 60` und die unveränderte Preisformel des alten Radius-Lieferanten. `_standortoptimierung.py` bewertet alle 400 Zellen, schätzt die Nachfrage anteilig über Stundengrenzen hinweg und begrenzt das Fenster auf das Tagesende. Unbekannte Stunden tragen kein Signal bei. Ohne positive Prognose wird die Stadtmitte gewählt; bei gleichem Score die nächstgelegene Position. Die Warteposition wird bei Tagesbeginn und nach der letzten Lieferung neu berechnet, nicht während einer laufenden Wartephase. Fahrtkosten und Anfahrtszeit gehen noch nicht in den Score ein.
+
+Die bestehende Exportfunktion bindet auch die Standortoptimierung automatisch in die Einzeldatei ein. Für isolierte Vergleiche die Varianten jeweils einzeln gegen dieselben Kurs-Bots mit demselben Seed starten.
+
+Erster lokaler Vergleich (100 Tage, Seed 3, je ein eigener Lieferant gegen drei Kurs-Bots): alte Radiusstrategie 5.593,35 €, dynamisch ungewichtet 7.173,50 €, dynamisch gewichtet 8.614,25 € kumulierter Gewinn. Ein einzelner Seed belegt noch keine Übertragbarkeit auf andere Märkte.
 
 ## Temporäre Radius-Teststrategie
 
@@ -103,6 +116,9 @@ Variiere anschließend `GEBOTSRADIUS` (z. B. 4, 6, 8, 10) und teste die Warteopt
 | [lieferanten/mein_lieferant.py](lieferanten/mein_lieferant.py) | Bisherige Hauptstrategie: Klasse `MeinLieferant` |
 | [lieferanten/mein_lieferant_winstreak.py](lieferanten/mein_lieferant_winstreak.py) | Historischer Winstreak-Versuch mit dynamischer Marge |
 | [lieferanten/mein_lieferant_radius.py](lieferanten/mein_lieferant_radius.py) | Temporäre Radius-Testvariante, nicht die endgültige Abgabe |
+| [lieferanten/mein_lieferant_radius_dynamisch.py](lieferanten/mein_lieferant_radius_dynamisch.py) | Dynamische Warteposition ohne Distanzgewicht |
+| [lieferanten/mein_lieferant_radius_gewichtet.py](lieferanten/mein_lieferant_radius_gewichtet.py) | Dynamische Warteposition mit Distanzgewicht |
+| [lieferanten/_standortoptimierung.py](lieferanten/_standortoptimierung.py) | Gemeinsame Standortbewertung |
 | [lieferanten/_nachfrage.py](lieferanten/_nachfrage.py) | Gemeinsame stündliche Nachfragehistorie und Prognose |
 | [scripts/export_lieferant.py](scripts/export_lieferant.py) | Eigenständige Abgabedatei aus einer lokalen Strategie erzeugen |
 | [uebungspaket/README.md](uebungspaket/README.md) | Originalanleitung des Kurses |
@@ -119,5 +135,5 @@ Nur die mit dem Exportscript erzeugte einzelne Strategie-Datei aus `artifacts/ab
 
 - Die bestehende Referenzstrategie verwendet ETA-basierte Kosten plus 3 € Marge und wartet in der Stadtmitte. Sie sammelt Restaurant- und Stundenhäufigkeiten, verwendet diese jedoch noch nicht.
 - Drei isolierte Tests und lokale Läufe über 20 und 100 Tage erfolgreich; Ergebnisse im [Benchmark-Protokoll](experiments/README.md). Noch keine bestätigte Server- oder Turnierleistung.
-- Nächster Schritt: Nachfragebeobachtungen für die Warteposition nutzen und anschließend Preisberechnung verbessern.
+- Nächster Schritt: Dynamische Wartepositionen benchmarken, Anfahrtskosten berücksichtigen und anschließend Preisberechnung verbessern.
 - Präsentation laut bisheriger Projektdokumentation: 01.02.2027; Q&A: 14.12.2026. Abgabefrist für Code/Interview bislang nicht bestätigt.

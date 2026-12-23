@@ -4,6 +4,7 @@ from pathlib import Path
 
 
 IMPORTZEILE = "from _nachfrage import NachfrageHistorie"
+STANDORT_IMPORT = "from _standortoptimierung import optimale_warteposition"
 
 
 def exportiere(quelle, ziel):
@@ -18,10 +19,15 @@ def exportiere(quelle, ziel):
     if code.splitlines().count(IMPORTZEILE) != 1:
         raise ValueError("Genau ein Import von NachfrageHistorie wird erwartet.")
 
-    # Nur der bekannte gemeinsame Import wird ersetzt; keine Dateien werden
-    # von der exportierten Strategie selbst benötigt oder gelesen.
-    helper = modul.read_text(encoding="utf-8")
-    code = code.replace(IMPORTZEILE, "# Eingebetteter Nachfragebaustein für die Kursabgabe\n" + helper.rstrip(), 1)
+    # Die bekannten gemeinsamen Importe durch den jeweiligen Quellcode ersetzen.
+    # Die exportierte Strategie selbst benötigt keinen Dateizugriff.
+    for importzeile, dateiname in ((IMPORTZEILE, "_nachfrage.py"),
+                                 (STANDORT_IMPORT, "_standortoptimierung.py")):
+        if importzeile in code.splitlines():
+            if code.splitlines().count(importzeile) != 1:
+                raise ValueError(f"Mehrfacher Import: {importzeile}")
+            helper = (quelle.parent / dateiname).read_text(encoding="utf-8")
+            code = code.replace(importzeile, "# Eingebetteter Baustein: " + dateiname + "\n" + helper.rstrip(), 1)
     compile(code, str(ziel), "exec")
     ziel.parent.mkdir(parents=True, exist_ok=True)
     ziel.write_text(code, encoding="utf-8")
