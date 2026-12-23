@@ -58,6 +58,7 @@ class NachfrageTests(unittest.TestCase):
                                     str(quelle), "--out", str(ziel)], check=True,
                                    capture_output=True)
                     self.assertNotIn("from _nachfrage import", ziel.read_text(encoding="utf-8"))
+                    self.assertNotIn("from _standortoptimierung import", ziel.read_text(encoding="utf-8"))
                     ergebnisse = []
                     for pfad in (quelle, ziel):
                         out = tmp / "result.json"
