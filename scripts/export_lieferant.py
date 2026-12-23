@@ -16,8 +16,7 @@ def exportiere(quelle, ziel):
     if ziel in (quelle, modul.resolve()) or ziel.parent == quelle.parent:
         raise ValueError("Exportziel muss außerhalb des Lieferantenordners liegen.")
     code = quelle.read_text(encoding="utf-8")
-    if code.splitlines().count(IMPORTZEILE) != 1:
-        raise ValueError("Genau ein Import von NachfrageHistorie wird erwartet.")
+    # Eigenständige Strategien ohne Hilfsmodul bleiben ebenfalls exportierbar.
 
     # Die bekannten gemeinsamen Importe durch den jeweiligen Quellcode ersetzen.
     # Die exportierte Strategie selbst benötigt keinen Dateizugriff.

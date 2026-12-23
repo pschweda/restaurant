@@ -73,7 +73,7 @@ class NachfrageTests(unittest.TestCase):
                     subprocess.run([sys.executable, "-c",
                                     "import sys; from lieferspiel.lauf import lade_submission; "
                                     "l = lade_submission(sys.argv[1], 'Du'); "
-                                    "assert l.nachfrage.restaurant_counts == {}",
+                                    "assert l.restaurant_counts == {}",
                                     str(ziel)], cwd=ROOT / "uebungspaket", check=True,
                                    capture_output=True)
 

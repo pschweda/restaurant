@@ -70,13 +70,13 @@ Die Plattform erlaubt nur eine Python-Datei. Deshalb vor dem Upload vom Reposito
 python scripts/export_lieferant.py lieferanten/mein_lieferant.py
 ```
 
-Die eigenständige Datei unter `artifacts/abgabe/mein_lieferant.py` enthält die gemeinsame Klasse direkt und benötigt keinen lokalen Modulimport. Nur diese exportierte Datei hochladen. Das Exportscript ist ein separates lokales Werkzeug, nicht Teil der Abgabe.
+Die eigenständige Datei unter `artifacts/abgabe/mein_lieferant.py` enthält die gemeinsame Klasse direkt und benötigt keinen lokalen Modulimport. Bereits eigenständige Strategien ohne Hilfsmodul werden unverändert kopiert. Nur diese exportierte Datei hochladen. Das Exportscript ist ein separates lokales Werkzeug, nicht Teil der Abgabe.
 
 ## Feste Baseline und Winstreak-Experiment
 
 Die ursprüngliche feste Preisstrategie liegt in `lieferanten/mein_lieferant.py`: ETA-basierte Fahrtkosten plus 3 € Marge, Rückkehr zur Stadtmitte. Die bisherige Gebotserfassung bleibt zur vergleichbaren Statistik bestehen, die Winstreak-Logik wurde daraus vollständig entfernt.
 
-`lieferanten/mein_lieferant_winstreak.py` enthält den historischen dynamischen Versuch als eigenständige Strategie: ab drei Siegen in Folge +5 % Marge pro Gebot, ab einem Verlust −5 %. Die gespeicherte Marge fließt tatsächlich in den Preis ein. Die bekannte Schwäche (starker Margenverfall) bleibt bewusst unverändert, damit das Experiment reproduzierbar ist. Alle fünf eigenen Strategien nehmen standardmäßig am lokalen Lauf teil. Für isolierte Vergleiche einzelne Dateipfade auswählen.
+`lieferanten/mein_lieferant_winstreak.py` enthält den historischen dynamischen Versuch als eigenständige Strategie: ab drei Siegen in Folge +5 % Marge pro Gebot, ab einem Verlust −5 %. Die gespeicherte Marge fließt tatsächlich in den Preis ein. Die bekannte Schwäche (starker Margenverfall) bleibt bewusst unverändert, damit das Experiment reproduzierbar ist. Alle aktiven eigenen Strategien nehmen standardmäßig am lokalen Lauf teil. Für isolierte Vergleiche einzelne Dateipfade auswählen.
 
 ## Dynamische Radius-Standortoptimierung
 
@@ -90,6 +90,20 @@ Beide verwenden `GEBOTSRADIUS = 8`, `FORECAST_MINUTES = 60` und die unverändert
 Die bestehende Exportfunktion bindet auch die Standortoptimierung automatisch in die Einzeldatei ein. Für isolierte Vergleiche die Varianten jeweils einzeln gegen dieselben Kurs-Bots mit demselben Seed starten.
 
 Erster lokaler Vergleich (100 Tage, Seed 3, je ein eigener Lieferant gegen drei Kurs-Bots): alte Radiusstrategie 5.593,35 €, dynamisch ungewichtet 7.173,50 €, dynamisch gewichtet 8.614,25 € kumulierter Gewinn. Ein einzelner Seed belegt noch keine Übertragbarkeit auf andere Märkte.
+
+## Gewichteter Radius mit Winstreak (Experiment)
+
+`mein_lieferant_radius_gewichtet_winstreak.py` kombiniert die bisherige gewichtete Standortoptimierung (Radius 8, Prognose 60 Minuten, Distanzgewicht 0.2) mit der historischen Winstreak-Marge. Startmarge 3 €, ab drei Siegen in Folge +5 % vor jedem weiteren Gebot, ab einem Verlust −5 % vor jedem weiteren Gebot. Nicht abgegebene Gebote ändern weder die Serien noch die Marge; sie fließen weiterhin in die Nachfragehistorie ein. Die Marge bleibt über alle Tage erhalten. Bewusst ohne Unter-/Obergrenze, um die ursprüngliche Idee isoliert zu prüfen; der feste gewichtete Radius bleibt unverändert als Kontrollstrategie erhalten.
+
+Lokaler Vergleich über je 100 Tage gegen die drei Kurs-Bots:
+
+| Seed | Gewichteter Radius (fest) | Gewichteter Radius (Winstreak) | Marge Winstreak am Tag 100 |
+|---|---:|---:|---:|
+| 3 | 8.614,25 € | 1.787,85 € | 0,165 € |
+| 7 | 8.429,15 € | 2.276,73 € | 1,622 € |
+| 11 | 8.578,75 € | 3.724,85 € | 0,818 € |
+
+Die historische Anpassung erhöht die Zahl gewonnener Aufträge, senkt jedoch in allen drei Läufen den Gewinn deutlich. Die feste Marge bleibt daher vorerst die Referenz.
 
 ## Temporäre Radius-Teststrategie
 
@@ -118,6 +132,7 @@ Variiere anschließend `GEBOTSRADIUS` (z. B. 4, 6, 8, 10) und teste die Warteopt
 | [lieferanten/mein_lieferant_radius.py](lieferanten/mein_lieferant_radius.py) | Temporäre Radius-Testvariante, nicht die endgültige Abgabe |
 | [lieferanten/mein_lieferant_radius_dynamisch.py](lieferanten/mein_lieferant_radius_dynamisch.py) | Dynamische Warteposition ohne Distanzgewicht |
 | [lieferanten/mein_lieferant_radius_gewichtet.py](lieferanten/mein_lieferant_radius_gewichtet.py) | Dynamische Warteposition mit Distanzgewicht |
+| [lieferanten/mein_lieferant_radius_gewichtet_winstreak.py](lieferanten/mein_lieferant_radius_gewichtet_winstreak.py) | Gewichtete Warteposition mit historischer dynamischer Marge |
 | [lieferanten/_standortoptimierung.py](lieferanten/_standortoptimierung.py) | Gemeinsame Standortbewertung |
 | [lieferanten/_nachfrage.py](lieferanten/_nachfrage.py) | Gemeinsame stündliche Nachfragehistorie und Prognose |
 | [scripts/export_lieferant.py](scripts/export_lieferant.py) | Eigenständige Abgabedatei aus einer lokalen Strategie erzeugen |
