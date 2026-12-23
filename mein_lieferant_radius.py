@@ -1,6 +1,7 @@
 """Temporäre Testvariante: Gebote nur im lokalen Abholradius."""
 
-from lieferspiel import Lieferant, SPRIT_JE_ZELLE, ZENTRUM, manhattan
+# Nur die bereits für den ursprünglichen Lieferanten benötigten Importe.
+from lieferspiel import Lieferant, SPRIT_JE_ZELLE, ZENTRUM
 
 
 class MeinLieferant(Lieferant):
@@ -29,8 +30,16 @@ class MeinLieferant(Lieferant):
 
     def preis_fuer(self, auftrag, lage):
         """Biete nur, wenn das Restaurant im vorgegebenen Radius liegt."""
-        abholdistanz = manhattan(lage.position, auftrag.restaurant)
+        # Aktuelle Position und Restaurant liegen jeweils als (x, y) vor.
+        x_lieferant, y_lieferant = lage.position
+        x_restaurant, y_restaurant = auftrag.restaurant
 
+        # Manhattan-Distanz: horizontale und vertikale Zellabstände addieren.
+        # abs() verhindert negative Abstände; diagonale Fahrten sind nicht erlaubt.
+        # Die Berechnung benötigt keine zusätzliche Funktion aus lieferspiel.
+        abholdistanz = abs(x_lieferant - x_restaurant) + abs(y_lieferant - y_restaurant)
+
+        # Außerhalb des Radius kein Gebot abgeben (auch nicht im Gebotsspeicher).
         if abholdistanz > self.GEBOTSRADIUS:
             return None
 

@@ -31,7 +31,7 @@ Die JSON-Ausgabe enthält Gewinn, Umsatz, Sprit, Aufträge, Tagesgewinne und Mar
 
 ## Temporäre Radius-Teststrategie
 
-`mein_lieferant_radius.py` ist eine separate Experimentdatei (ebenfalls Klasse `MeinLieferant`). Die ursprüngliche Preisformel `0.05 * ETA + 3.0` bleibt unverändert. Ein Gebot wird ausschließlich abgegeben, wenn die Manhattan-Distanz von der **aktuellen Position** zum Restaurant höchstens `GEBOTSRADIUS` (Startwert: 8 Zellen) beträgt. Der Radius bezieht sich nicht auf das Lieferziel, die ETA oder das Ende der Warteschlange.
+`mein_lieferant_radius.py` ist eine separate Experimentdatei (ebenfalls Klasse `MeinLieferant`). Die ursprüngliche Preisformel `0.05 * ETA + 3.0` bleibt unverändert. Ein Gebot wird ausschließlich abgegeben, wenn die Manhattan-Distanz von der **aktuellen Position** zum Restaurant höchstens `GEBOTSRADIUS` (Startwert: 8 Zellen) beträgt. Der Radius bezieht sich nicht auf das Lieferziel, die ETA oder das Ende der Warteschlange. Die Manhattan-Distanz wird direkt mit Python berechnet (`abs(x_lieferant - x_restaurant) + abs(y_lieferant - y_restaurant)`), ohne Import einer zusätzlichen Hilfsfunktion oder Änderungen am Kurspaket.
 
 `WARTE_IM_ZENTRUM = True` behält zunächst die bisherige Warteposition bei, um den Radius isoliert zu testen. Mit `False` bleibt der Lieferant nach seiner letzten Lieferung an seiner aktuellen Position. Bei zu kleinem Radius kann er in einem Gebiet ohne nahe Restaurants dauerhaft ohne Gebote bleiben.
 
