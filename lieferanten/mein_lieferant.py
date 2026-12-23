@@ -39,26 +39,22 @@
 # - One Python file; Python 3.10+; standard library + supplied interface.
 # - No file access, network access or threads.
 # - Maximum 2 seconds per method call and 45 seconds total.
-# - Local comparison: python spiel_lokal.py mein_lieferant.py --tage 100
+# - Local comparison: python spiel_lokal.py ../lieferanten/mein_lieferant.py --tage 100
 # - Platform: 20 days/run, 10 uploads/group/day; tournament: 100-day markets.
 # - Do not hardcode practice-city demand or locations.
 # - Presentation: 2027-02-01; code and interview deadline unannounced.
 #
 # IMPLEMENTATION
 #
-"""Portable courier baseline for the official food delivery simulator."""
+"""Ursprüngliche Referenzstrategie mit fester Marge."""
 from lieferspiel import Lieferant, SPRIT_JE_ZELLE, ZENTRUM
 
 
 class MeinLieferant(Lieferant):
-    """Cost-plus baseline; observations persist across simulated days."""
+    """Baseline: feste Preisformel, keine dynamische Margenanpassung."""
 
-    #Marge für die Lieferungen
+    # Ursprüngliche Marge von 3 Euro.
     MARGIN = 3.0
-    ADJUSTED_MARGIN = MARGIN
-
-    #Gewonnene Lieferungen bis zur Preiserhöhung
-    WINSTREAK_MIN = 3
 
     def __init__(self):
         super().__init__("Restaurant")
@@ -68,64 +64,36 @@ class MeinLieferant(Lieferant):
         self.orders_awarded = 0
         self.orders_lost = 0
         self.orders_expired = 0
-        #Zwischenspeicher von Gebotsnummern für die Winstreakermittlung
+        # Nur eigene Gebote für die spätere Auswertung speichern.
         self.gebote = set()
-        self.winstreak = 0
-        self.losestreak = 0
 
     def preis_fuer(self, auftrag, lage):
-        """Use the course example's conservative ETA-based cost proxy."""
-        #Erhoeht Margin basierend auf Winstreak
-        MULTIPLIER = 0.05
-
-        if self.winstreak >= self.WINSTREAK_MIN:
-            self.ADJUSTED_MARGIN *= (1 + MULTIPLIER)
-
-        elif self.losestreak >= 1:
-            self.ADJUSTED_MARGIN *= (1 - MULTIPLIER)
-
-        #Aufnahme der Gebotsnummer zur Überprüfung ob das Gebot gewonnen wurde    
+        """Jede Bestellung mit der ursprünglichen Preisformel anbieten."""
         self.gebote.add(auftrag.nr)
+        # ETA-basierte Kosten plus feste Marge; keine Winstreak-Berechnung.
+        return round(SPRIT_JE_ZELLE * auftrag.eta + self.MARGIN, 2)
 
-        """
-        Alter Version von der Winstreakermittlung
-        if self.winstreak >= self.WINSTREAK_MIN:
-            self.ADJUSTED_MARGIN = self.ADJUSTED_MARGIN * (1+MULTIPLIER) ** (self.winstreak+1 - self.WINSTREAK_MIN)
-        elif self.winstreak == 0 and self.orders_awarded > 0:
-            self.ADJUSTED_MARGIN = self.ADJUSTED_MARGIN * (1-MULTIPLIER) ** (lose)
-        return round(SPRIT_JE_ZELLE * auftrag.eta + self.ADJUSTED_MARGIN, 2)
-        """
-        
-        """
-        Archiviert weil es die Leistung verschlechtert
-        return round(SPRIT_JE_ZELLE * auftrag.eta + self.ADJUSTED_MARGIN,2)
-        """
-        return round(SPRIT_JE_ZELLE * auftrag.eta + self.MARGIN,2)
-     
     def warteposition(self, lage):
-        """Fixed central location for a reproducible reference strategy."""
+        """Wie in der ursprünglichen Strategie zur Stadtmitte zurückkehren."""
         return ZENTRUM
 
     def auftrag_vergeben(self, auftrag, vergabe, lage):
-        """Record all observed orders, regardless of bidding outcome."""
+        """Alle Bestellungen beobachten und eigene Gebote auswerten."""
         cell = auftrag.restaurant
         hour = auftrag.minute // 60
         self.restaurant_counts[cell] = self.restaurant_counts.get(cell, 0) + 1
         key = (cell, hour)
         self.hourly_counts[key] = self.hourly_counts.get(key, 0) + 1
         self.orders_observed += 1
-        
-        #Win- und Losestreak Korrektur
+
+        # Marktweit verfallene Bestellungen getrennt von eigenen Verlusten zählen.
         if vergabe.gewinner is None:
             self.orders_expired += 1
 
+        # Nur Gebote auswerten, die tatsächlich abgegeben wurden.
         if auftrag.nr in self.gebote:
             if vergabe.gewinner == self.name:
                 self.orders_awarded += 1
-                self.winstreak += 1
-                self.losestreak = 0
             else:
                 self.orders_lost += 1
-                self.winstreak = 0
-                self.losestreak +=1
         self.gebote.discard(auftrag.nr)

@@ -32,6 +32,16 @@ class BaselineTests(unittest.TestCase):
     def test_price(self):
         self.assertEqual(self.courier.preis_fuer(types.SimpleNamespace(eta=10, nr=1), None), 3.5)
 
+    def test_fixed_margin_after_losses_and_wins(self):
+        # Auch nach vielen beobachteten Geboten bleibt der Preis unverändert.
+        for nr in range(1, 13):
+            order = types.SimpleNamespace(nr=nr, eta=10, restaurant=(2, 3), minute=120)
+            self.assertEqual(self.courier.preis_fuer(order, None), 3.5)
+            winner = self.courier.name if nr > 6 else "Other"
+            self.courier.auftrag_vergeben(order, types.SimpleNamespace(gewinner=winner), None)
+        self.assertEqual(self.courier.preis_fuer(types.SimpleNamespace(nr=13, eta=10), None), 3.5)
+        self.assertFalse(hasattr(self.courier, "ADJUSTED_MARGIN"))
+
     def test_wait(self):
         self.assertEqual(self.courier.warteposition(None), (10, 10))
 
