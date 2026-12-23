@@ -29,6 +29,24 @@ python -m lieferspiel.lauf --submission ../mein_lieferant.py --name Du --tage 10
 
 Die JSON-Ausgabe enthält Gewinn, Umsatz, Sprit, Aufträge, Tagesgewinne und Markt-Servierquote. Lokale Ergebnisdateien nicht einchecken; für Serienläufe den ignorierten Ordner `artifacts/` verwenden.
 
+## Mehrere eigene Lieferanten im selben Lauf
+
+Aus `uebungspaket/` können beliebig viele eigene Python-Dateien vor den Optionen stehen. Jede muss die Klasse `MeinLieferant` enthalten; sie wird separat geladen. Bei mehreren Dateien dienen die Dateinamen (ohne .py) als Anzeigenamen in Tabelle und Replay.
+
+```bash
+python spiel_lokal.py ../mein_lieferant.py ../mein_lieferant_radius.py --tage 100 --seed 3
+```
+
+Standardmäßig spielen zusätzlich die drei Kurs-Bots mit. Nur die beiden eigenen Lieferanten gegeneinander antreten lassen:
+
+```bash
+python spiel_lokal.py ../mein_lieferant.py ../mein_lieferant_radius.py --tage 100 --seed 3 --bots=
+```
+
+`--kein-browser` funktioniert weiterhin. `--out ergebnis.json` speichert die Resultate inklusive `gewinn_pro_tag_alle` bei mehreren Einreichungen. Durch die zusätzliche Konkurrenz verändert sich auch die Nachfrage (erwartete Bestellungen pro Lieferant); für isolierte Strategievergleiche weiterhin einzelne Läufe mit identischer Teilnehmerzahl, Markt und Seed verwenden.
+
+Die Erweiterung ist nur für lokale Experimente. Auf der Kursplattform weiterhin je Upload eine einzelne Strategie-Datei einreichen.
+
 ## Temporäre Radius-Teststrategie
 
 `mein_lieferant_radius.py` ist eine separate Experimentdatei (ebenfalls Klasse `MeinLieferant`). Die ursprüngliche Preisformel `0.05 * ETA + 3.0` bleibt unverändert. Ein Gebot wird ausschließlich abgegeben, wenn die Manhattan-Distanz von der **aktuellen Position** zum Restaurant höchstens `GEBOTSRADIUS` (Startwert: 8 Zellen) beträgt. Der Radius bezieht sich nicht auf das Lieferziel, die ETA oder das Ende der Warteschlange. Die Manhattan-Distanz wird direkt mit Python berechnet (`abs(x_lieferant - x_restaurant) + abs(y_lieferant - y_restaurant)`), ohne Import einer zusätzlichen Hilfsfunktion oder Änderungen am Kurspaket.
@@ -54,7 +72,7 @@ Variiere anschließend `GEBOTSRADIUS` (z. B. 4, 6, 8, 10) und teste die Warteopt
 | [mein_lieferant.py](mein_lieferant.py) | Unsere einzige Abgabedatei: Klasse `MeinLieferant` |
 | [mein_lieferant_radius.py](mein_lieferant_radius.py) | Temporäre Radius-Testvariante, nicht die endgültige Abgabe |
 | [uebungspaket/README.md](uebungspaket/README.md) | Originalanleitung des Kurses |
-| `uebungspaket/lieferspiel/` | Offizielle lokale Simulationsengine (unverändert lassen) |
+| `uebungspaket/lieferspiel/` | Offizieller Simulationskern; lokale Erweiterung nur in der CLI und Replay-Anzeige |
 | `tests/test_baseline.py` | Isolierte Vertragstests mit Mock-Schnittstelle, kein Ersatz für Simulationsläufe |
 
 ## Abgabe und Bewertung
