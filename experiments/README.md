@@ -40,14 +40,14 @@ Befehle ab Repository-Wurzel:
 ```bash
 python -m unittest discover -s tests -v
 cd uebungspaket
-python spiel_lokal.py ../mein_lieferant.py --tage 20 --seed 1 --kein-browser
-python -m lieferspiel.lauf --submission ../mein_lieferant.py --name Du --tage 100 --seed 3
+python spiel_lokal.py ../lieferanten/mein_lieferant.py --tage 20 --seed 1 --kein-browser
+python -m lieferspiel.lauf --submission ../lieferanten/mein_lieferant.py --name Du --tage 100 --seed 3
 ```
 
 Für Messserien aus `uebungspaket/` einen Ordner `../artifacts/` anlegen und Ergebnisdateien eindeutig nach Version, Markt, Dauer und Seed benennen:
 
 ```bash
-python -m lieferspiel.lauf --submission ../mein_lieferant.py --name Du --tage 100 --seed 3 --out ../artifacts/baseline-standard-100-seed3.json
+python -m lieferspiel.lauf --submission ../lieferanten/mein_lieferant.py --name Du --tage 100 --seed 3 --out ../artifacts/baseline-standard-100-seed3.json
 ```
 
 Optional `--replay ../artifacts/baseline-standard-100-seed3-replay.json --replay-tage 1,50,100` ergänzen. Das Roh-Replay ist groß; Ergebnisdateien und Replays nicht committen. Lokale Laufzeit jeweils mit derselben Messmethode und Maschine ermitteln; End-to-end-Laufzeit beinhaltet Engine/ggf. Replay und ist nicht identisch mit der serverseitigen Methodenzeit.

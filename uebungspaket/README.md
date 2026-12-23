@@ -11,15 +11,17 @@ richtigen Stelle wartet und passende Preise nennt.
 python spiel_lokal.py
 ```
 
-Das simuliert 20 Tage: der `beispiel_lieferant.py` gegen die drei Bots des
-Kurses. Du bekommst eine Gewinntabelle, und im Browser öffnet sich
+In diesem Repository simuliert das 20 Tage: alle aktiven Python-Dateien im
+Ordner `../lieferanten/` gegen die drei Bots des Kurses. Du bekommst eine Gewinntabelle, und im Browser öffnet sich
 `replay.html`: Dort fahren alle Lieferanten Minute für Minute durch die Stadt.
-Kopiere die Beispieldatei, z. B. nach `mein_lieferant.py`, und starte:
+Neue Strategien werden automatisch berücksichtigt, sobald sie in `../lieferanten/`
+liegen (Dateien mit führendem Unterstrich ausgenommen). Einzelne Dateien kannst
+du weiterhin gezielt auswählen:
 
 ```
-python spiel_lokal.py mein_lieferant.py
-python spiel_lokal.py mein_lieferant.py --tage 100 --seed 3
-python spiel_lokal.py mein_lieferant.py --kein-browser
+python spiel_lokal.py ../lieferanten/mein_lieferant.py
+python spiel_lokal.py ../lieferanten/mein_lieferant.py --tage 100 --seed 3
+python spiel_lokal.py ../lieferanten/mein_lieferant.py --kein-browser
 ```
 
 Du brauchst nur Python (ab 3.10). Keine Pakete installieren, nichts weiter.
@@ -28,7 +30,8 @@ Du brauchst nur Python (ab 3.10). Keine Pakete installieren, nichts weiter.
 
 Im Replay wählst du oben den Tag, startest mit ▶ und stellst das Tempo ein;
 mit dem Regler springst du zu einer Minute. Gelbe Quadrate sind Restaurants,
-die farbigen Punkte die Lieferanten. Dein eigener heißt lokal „Du“. Bei jeder
+die farbigen Punkte die Lieferanten. Bei einer expliziten einzelnen Datei heißt dein eigener lokal „Du“; bei mehreren
+werden die Dateinamen verwendet. Bei jeder
 Bestellung blitzt eine Linie vom Restaurant zum Ziel auf: grün, wenn sie
 vergeben wurde, grau, wenn sie verfallen ist.
 
