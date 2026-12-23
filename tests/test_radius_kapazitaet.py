@@ -47,7 +47,7 @@ class KapazitaetTests(unittest.TestCase):
 
     def test_keine_margenaenderung_bei_ausgelassenem_auftrag(self):
         for ws, (_, bot) in self.bots.items():
-            for wins, losses in ((3, 0), (0, 1)):
+            for wins, losses in ((2, 0), (0, 2)):
                 with self.subTest(winstreak=ws, wins=wins, losses=losses):
                     bot.winstreak, bot.losestreak = wins, losses
                     self.lage.queue = [self.order()]
@@ -77,10 +77,19 @@ class KapazitaetTests(unittest.TestCase):
                 self.assertEqual(getattr(bot, attr), getattr(ref, attr))
             if ws:
                 self.assertEqual(bot.WINSTREAK_MIN, ref.WINSTREAK_MIN)
+                self.assertEqual(bot.LOSESTREAK_MIN, ref.LOSESTREAK_MIN)
+                self.assertEqual((bot.WINSTREAK_MIN, bot.LOSESTREAK_MIN), (2, 2))
                 self.assertEqual(bot.MULTIPLIER, ref.MULTIPLIER)
-                bot.winstreak = ref.winstreak = 3
+                bot.winstreak = ref.winstreak = 2
                 self.assertEqual(bot.preis_fuer(self.order(), self.lage),
                                  ref.preis_fuer(self.order(), self.lage))
+                bot.winstreak = ref.winstreak = 0
+                bot.losestreak = ref.losestreak = 1
+                self.assertEqual(bot.preis_fuer(self.order(), self.lage), 3.65)
+                self.assertEqual(ref.preis_fuer(self.order(), self.lage), 3.65)
+                bot.losestreak = ref.losestreak = 2
+                self.assertEqual(bot.preis_fuer(self.order(), self.lage), 3.49)
+                self.assertEqual(ref.preis_fuer(self.order(), self.lage), 3.49)
 
     def test_standortoptimierung_unveraendert(self):
         for ref, bot in self.bots.values():

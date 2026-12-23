@@ -7,9 +7,10 @@ from _standortoptimierung import optimale_warteposition
 
 
 class MeinLieferant(Lieferant):
-    # Historische Winstreak-Parameter unverändert übernehmen.
+    # Symmetrische Schwellen: zwei Siege bzw. zwei Verluste in Folge.
     MARGIN = 3.0
-    WINSTREAK_MIN = 3
+    WINSTREAK_MIN = 2
+    LOSESTREAK_MIN = 2
     MULTIPLIER = 0.05
 
     # Maximale Manhattan-Distanz von der aktuellen Position zum Restaurant.
@@ -67,9 +68,11 @@ class MeinLieferant(Lieferant):
 
         # Erst nach der Radiusprüfung die Marge verändern: ein nicht
         # abgegebenes Gebot darf weder Marge noch Serien beeinflussen.
+        # Nach Erreichen der jeweiligen Schwelle vor jedem weiteren Gebot
+        # die Marge um 5 % anpassen. Multiplikatoren bleiben unverändert.
         if self.winstreak >= self.WINSTREAK_MIN:
             self.ADJUSTED_MARGIN *= 1 + self.MULTIPLIER
-        elif self.losestreak >= 1:
+        elif self.losestreak >= self.LOSESTREAK_MIN:
             self.ADJUSTED_MARGIN *= 1 - self.MULTIPLIER
 
         # Nur tatsächlich abgegebene Gebote für die Auswertung speichern.

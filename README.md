@@ -93,9 +93,9 @@ Erster lokaler Vergleich (100 Tage, Seed 3, je ein eigener Lieferant gegen drei 
 
 ## Gewichteter Radius mit Winstreak (Experiment)
 
-`mein_lieferant_radius_gewichtet_winstreak.py` kombiniert die bisherige gewichtete Standortoptimierung (Radius 8, Prognose 60 Minuten, Distanzgewicht 0.2) mit der historischen Winstreak-Marge. Startmarge 3 €, ab drei Siegen in Folge +5 % vor jedem weiteren Gebot, ab einem Verlust −5 % vor jedem weiteren Gebot. Nicht abgegebene Gebote ändern weder die Serien noch die Marge; sie fließen weiterhin in die Nachfragehistorie ein. Die Marge bleibt über alle Tage erhalten. Bewusst ohne Unter-/Obergrenze, um die ursprüngliche Idee isoliert zu prüfen; der feste gewichtete Radius bleibt unverändert als Kontrollstrategie erhalten.
+`mein_lieferant_radius_gewichtet_winstreak.py` kombiniert die bisherige gewichtete Standortoptimierung (Radius 8, Prognose 60 Minuten, Distanzgewicht 0.2) mit der symmetrischen 2:2-Winstreak-Regel. Startmarge 3 €, ab zwei Siegen in Folge +5 % vor jedem weiteren Gebot, ab zwei Verlusten in Folge −5 % vor jedem weiteren Gebot. Beide Schwellen sind separat als `WINSTREAK_MIN` und `LOSESTREAK_MIN` konfigurierbar. Nicht abgegebene Gebote ändern weder die Serien noch die Marge; sie fließen weiterhin in die Nachfragehistorie ein. Die Marge bleibt über alle Tage erhalten. Bewusst ohne Unter-/Obergrenze und mit unveränderten Multiplikatoren (1,05 bzw. 0,95), um den Effekt der Schwellen isoliert zu prüfen; der feste gewichtete Radius bleibt unverändert als Kontrollstrategie erhalten.
 
-Lokaler Vergleich über je 100 Tage gegen die drei Kurs-Bots:
+Historischer lokaler Vergleich der alten 3:1-Regel über je 100 Tage gegen die drei Kurs-Bots:
 
 | Seed | Gewichteter Radius (fest) | Gewichteter Radius (Winstreak) | Marge Winstreak am Tag 100 |
 |---|---:|---:|---:|
@@ -103,7 +103,7 @@ Lokaler Vergleich über je 100 Tage gegen die drei Kurs-Bots:
 | 7 | 8.429,15 € | 2.276,73 € | 1,622 € |
 | 11 | 8.578,75 € | 3.724,85 € | 0,818 € |
 
-Die historische Anpassung erhöht die Zahl gewonnener Aufträge, senkt jedoch in allen drei Läufen den Gewinn deutlich. Die feste Marge bleibt daher vorerst die Referenz.
+Die historische Anpassung erhöht die Zahl gewonnener Aufträge, senkt jedoch in allen drei Läufen den Gewinn deutlich. Die feste Marge diente daher als Referenz für die neue 2:2-Regel.
 
 ## Kapazitätslimit für gewichtete Radiusstrategien
 
@@ -116,9 +116,9 @@ Vier Varianten bilden einen kontrollierten Vergleich von fester/dynamischer Marg
 | `mein_lieferant_radius_gewichtet_kapazitaet.py` | Nein | 1 |
 | `mein_lieferant_radius_gewichtet_winstreak_kapazitaet.py` | Ja | 1 |
 
-Die zwei neuen Strategien prüfen `len(lage.queue) >= MAX_ORDERS` vor jedem Gebot. Die Warteschlange enthält auch den aktiven Auftrag. Bei `MAX_ORDERS = 1` wird während einer Lieferung nicht geboten; während einer Wartefahrt darf weiterhin geboten werden. Ausgelassene Bestellungen bleiben Teil der Nachfragehistorie, ohne die Marge oder Serien zu ändern. Radius 8, Prognose 60 Minuten, Distanzgewicht 0.2 und jeweilige Preislogik bleiben identisch zur Referenz. Die vorhandenen Lieferanten bleiben unverändert. `MAX_ORDERS` lässt sich für spätere Kapazitätsversuche erhöhen.
+Die zwei neuen Strategien prüfen `len(lage.queue) >= MAX_ORDERS` vor jedem Gebot. Die Warteschlange enthält auch den aktiven Auftrag. Bei `MAX_ORDERS = 1` wird während einer Lieferung nicht geboten; während einer Wartefahrt darf weiterhin geboten werden. Ausgelassene Bestellungen bleiben Teil der Nachfragehistorie, ohne die Marge oder Serien zu ändern. Radius 8, Prognose 60 Minuten, Distanzgewicht 0.2 und jeweilige Preislogik bleiben identisch zur Referenz. Die beiden gewichteten Winstreak-Varianten verwenden jetzt dieselbe 2:2-Regel; die Varianten mit fester Marge und der ursprüngliche Winstreak-Lieferant bleiben unverändert. `MAX_ORDERS` lässt sich für spätere Kapazitätsversuche erhöhen.
 
-Erster isolierter Vergleich (je 100 Tage gegen drei Kurs-Bots, Gewinn in Euro):
+Historischer isolierter Vergleich der 3:1-Regel (je 100 Tage gegen drei Kurs-Bots, Gewinn in Euro):
 
 | Seed | Fest | Winstreak | Fest + Limit 1 | Winstreak + Limit 1 |
 |---|---:|---:|---:|---:|
@@ -127,6 +127,16 @@ Erster isolierter Vergleich (je 100 Tage gegen drei Kurs-Bots, Gewinn in Euro):
 | 11 | 8.578,75 | 3.724,85 | 7.076,65 | 7.727,30 |
 
 Die Winstreak-Endmargen mit Limit liegen bei 4,78 / 4,56 / 4,52 € statt 0,16 / 1,62 / 0,82 €. Die Kapazitätsgrenze verbessert die dynamische Preisstrategie in allen drei Läufen, aber die feste Marge ohne Kapazitätslimit bleibt die ertragreichste Variante. Endmargen allein beweisen keine langfristige Stabilität.
+
+Aktuelle symmetrische 2:2-Regel (gleiche Seeds, 100 Tage, gleiche drei Kurs-Bots):
+
+| Seed | Fest | Winstreak 2:2 | Fest + Limit 1 | Winstreak 2:2 + Limit 1 |
+|---|---:|---:|---:|---:|
+| 3 | 8.614,25 | 9.256,70 | 7.074,95 | 7.728,31 |
+| 7 | 8.429,15 | 8.910,66 | 6.853,75 | 7.627,43 |
+| 11 | 8.578,75 | 9.264,71 | 7.076,65 | 7.708,32 |
+
+Die 2:2-Regel ohne Limit erreicht in allen drei Läufen Platz 1; der durchschnittliche Gewinn liegt rund 7,1 % über der festen Referenz. Die Endmargen betragen 3,87 / 4,63 / 4,25 € (ohne Limit) bzw. 6,25 / 5,18 / 4,89 € (mit Limit). Die Ergebnisse sind lokale Stichproben, keine Garantie für unbekannte Märkte.
 
 ## Temporäre Radius-Teststrategie
 
@@ -155,9 +165,9 @@ Variiere anschließend `GEBOTSRADIUS` (z. B. 4, 6, 8, 10) und teste die Warteopt
 | [lieferanten/mein_lieferant_radius.py](lieferanten/mein_lieferant_radius.py) | Temporäre Radius-Testvariante, nicht die endgültige Abgabe |
 | [lieferanten/mein_lieferant_radius_dynamisch.py](lieferanten/mein_lieferant_radius_dynamisch.py) | Dynamische Warteposition ohne Distanzgewicht |
 | [lieferanten/mein_lieferant_radius_gewichtet.py](lieferanten/mein_lieferant_radius_gewichtet.py) | Dynamische Warteposition mit Distanzgewicht |
-| [lieferanten/mein_lieferant_radius_gewichtet_winstreak.py](lieferanten/mein_lieferant_radius_gewichtet_winstreak.py) | Gewichtete Warteposition mit historischer dynamischer Marge |
+| [lieferanten/mein_lieferant_radius_gewichtet_winstreak.py](lieferanten/mein_lieferant_radius_gewichtet_winstreak.py) | Gewichtete Warteposition mit 2:2-Winstreak |
 | [lieferanten/mein_lieferant_radius_gewichtet_kapazitaet.py](lieferanten/mein_lieferant_radius_gewichtet_kapazitaet.py) | Gewichtete Warteposition, feste Marge, maximal ein offener Auftrag |
-| [lieferanten/mein_lieferant_radius_gewichtet_winstreak_kapazitaet.py](lieferanten/mein_lieferant_radius_gewichtet_winstreak_kapazitaet.py) | Gewichtete Warteposition, historische Winstreak, maximal ein offener Auftrag |
+| [lieferanten/mein_lieferant_radius_gewichtet_winstreak_kapazitaet.py](lieferanten/mein_lieferant_radius_gewichtet_winstreak_kapazitaet.py) | Gewichtete Warteposition, 2:2-Winstreak, maximal ein offener Auftrag |
 | [lieferanten/_standortoptimierung.py](lieferanten/_standortoptimierung.py) | Gemeinsame Standortbewertung |
 | [lieferanten/_nachfrage.py](lieferanten/_nachfrage.py) | Gemeinsame stündliche Nachfragehistorie und Prognose |
 | [scripts/export_lieferant.py](scripts/export_lieferant.py) | Eigenständige Abgabedatei aus einer lokalen Strategie erzeugen |
