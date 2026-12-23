@@ -14,6 +14,13 @@
 
   const FARBEN = ["#2563eb", "#d97706", "#dc2626", "#059669", "#7c3aed", "#db2777"];
 
+  // Die bisherigen sechs Farben bleiben erhalten; zusätzliche Teilnehmer
+  // bekommen weitere, deterministische Farben statt Wiederholungen.
+  function kurierFarbe(i) {
+    if (i < FARBEN.length) return FARBEN[i];
+    return "hsl(" + Math.round((i * 137.508) % 360) + ", 65%, 40%)";
+  }
+
   let daten = null;
   let tagIndex = 0;
   let minute = 0;
@@ -70,7 +77,7 @@
       const eintrag = document.createElement("span");
       const punkt = document.createElement("span");
       punkt.className = "punkt";
-      punkt.style.background = FARBEN[i % FARBEN.length];
+      punkt.style.background = kurierFarbe(i);
       eintrag.appendChild(punkt);
       eintrag.appendChild(document.createTextNode(kurier.name));
       legende.appendChild(eintrag);
@@ -140,7 +147,7 @@
       const stapel = belegt[schluessel] || 0;
       belegt[schluessel] = stapel + 1;
       const [x, y] = zelleZuPixel(zelle);
-      stift.fillStyle = FARBEN[i % FARBEN.length];
+      stift.fillStyle = kurierFarbe(i);
       stift.beginPath();
       stift.arc(x, y, 7, 0, 2 * Math.PI);
       stift.fill();

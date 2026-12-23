@@ -122,8 +122,8 @@ Die Gesamt-ETA enthält zusätzlich bereits gebundene Fahrzeit. ETA × Spritprei
 
 | Datei | Aufgabe |
 |---|---|
-| `spiel_lokal.py` | Komfort-CLI, lädt Lieferant, schreibt und öffnet Replay |
-| `lieferspiel/lauf.py` | Argumente, Laden der Einreichung und Bots, Ergebnis-/Replay-Ausgabe |
+| `spiel_lokal.py` | Komfort-CLI, lädt einen oder mehrere eigene Lieferanten, schreibt und öffnet Replay |
+| `lieferspiel/lauf.py` | Argumente, Laden der Einreichungen und Bots, Ergebnis-/Replay-Ausgabe |
 | `lieferspiel/regeln.py` | Öffentliche Konstanten und lokale Marktparameter |
 | `lieferspiel/nachfrage.py` | Stochastische Erzeugung von Tagesbestellungen |
 | `lieferspiel/motor.py` | Weg, FIFO, ETA, Auktion, Abrechnung, Replay-Aufzeichnung |
@@ -132,13 +132,13 @@ Die Gesamt-ETA enthält zusätzlich bereits gebundene Fahrzeit. ETA × Spritprei
 | `lieferspiel/ansicht.py`, `replay.js` | Eigenständige HTML-Datei und Canvas-Replay |
 | `lieferspiel/fern.py`, `kind.py`, `draht.py` | Prozessgetrennte Server-Schnittstelle, JSON-Datenaustausch, Zeitlimits |
 
-Das offizielle Paket bleibt unverändert. Alternative Testmärkte und Analyseskripte gehören außerhalb der Abgabedatei; niemals interne Simulatorparameter oder zukünftige Daten in der Strategie auslesen.
+Der offizielle Simulationskern (Spielregeln, Nachfrage, Motor, Bots) bleibt unverändert. Für lokale Mehrspielerexperimente sind die CLI und Replay-Farben im Repository erweitert; die Server-Abgabeschnittstelle bleibt unverändert. Alternative Testmärkte und Analyseskripte gehören außerhalb der Abgabedatei; niemals interne Simulatorparameter oder zukünftige Daten in der Strategie auslesen.
 
 ## 7. Replay und Bewertung
 
 Gelbe Quadrate markieren Restaurants, farbige Punkte die Lieferanten (eigener lokal „Du“). Grüne Bestellungslinien bedeuten vergeben, graue verfallen. Tag, Geschwindigkeit und Minute sind auswählbar, einschließlich Nachspiel. Prüfen: Entfernung zum Restaurant bei Bestellung, Leerfahrten, konkurrierende Positionen, Warteschlangen und sichtbare Veränderung von Tag 1 zu späteren Tagen. Für exakte Zahlen die Ergebnistabelle/JSON verwenden; die Bestellungslinie zeigt nicht die tatsächlich gefahrene Route.
 
-- Lokal: standardmäßig 20 Tage, Seed 1, drei Kurs-Bots; Anzahl und Seed frei wählbar.
+- Lokal: standardmäßig 20 Tage, Seed 1, drei Kurs-Bots; Anzahl und Seed frei wählbar. Mehrere lokale eigene Dateien können gemeinsam antreten; die Auftragszahl skaliert mit der Teilnehmerzahl.
 - Plattform: 20 Tage gegen drei Kurs-Bots; geheime Marktparameter, höchstens zehn Uploads je Gruppe und Tag, nur ein Lauf gleichzeitig. Gewinntabelle, Gewinnverlauf und Replay.
 - Turnier: 100 Tage gegen andere Gruppen mit neuen Zufallszahlen.
 - Abgabe: eine Python-Datei mit der vorgeschriebenen Klasse; Python 3.10+, Standardbibliothek und öffentliche Schnittstelle. Keine Dateien, Netzwerkzugriffe, Threads. Endliche nichtnegative numerische Gebote oder None; gültige ganzzahlige Wartezelle. Fehler oder ungültige Werte brechen den Lauf ab.
