@@ -105,6 +105,29 @@ Lokaler Vergleich über je 100 Tage gegen die drei Kurs-Bots:
 
 Die historische Anpassung erhöht die Zahl gewonnener Aufträge, senkt jedoch in allen drei Läufen den Gewinn deutlich. Die feste Marge bleibt daher vorerst die Referenz.
 
+## Kapazitätslimit für gewichtete Radiusstrategien
+
+Vier Varianten bilden einen kontrollierten Vergleich von fester/dynamischer Marge und freier/begrenzter Auftragsannahme:
+
+| Variante | Winstreak | Kapazitätslimit |
+|---|---|---|
+| `mein_lieferant_radius_gewichtet.py` | Nein | Nein |
+| `mein_lieferant_radius_gewichtet_winstreak.py` | Ja | Nein |
+| `mein_lieferant_radius_gewichtet_kapazitaet.py` | Nein | 1 |
+| `mein_lieferant_radius_gewichtet_winstreak_kapazitaet.py` | Ja | 1 |
+
+Die zwei neuen Strategien prüfen `len(lage.queue) >= MAX_ORDERS` vor jedem Gebot. Die Warteschlange enthält auch den aktiven Auftrag. Bei `MAX_ORDERS = 1` wird während einer Lieferung nicht geboten; während einer Wartefahrt darf weiterhin geboten werden. Ausgelassene Bestellungen bleiben Teil der Nachfragehistorie, ohne die Marge oder Serien zu ändern. Radius 8, Prognose 60 Minuten, Distanzgewicht 0.2 und jeweilige Preislogik bleiben identisch zur Referenz. Die vorhandenen Lieferanten bleiben unverändert. `MAX_ORDERS` lässt sich für spätere Kapazitätsversuche erhöhen.
+
+Erster isolierter Vergleich (je 100 Tage gegen drei Kurs-Bots, Gewinn in Euro):
+
+| Seed | Fest | Winstreak | Fest + Limit 1 | Winstreak + Limit 1 |
+|---|---:|---:|---:|---:|
+| 3 | 8.614,25 | 1.787,85 | 7.074,95 | 7.721,96 |
+| 7 | 8.429,15 | 2.276,73 | 6.853,75 | 7.406,64 |
+| 11 | 8.578,75 | 3.724,85 | 7.076,65 | 7.727,30 |
+
+Die Winstreak-Endmargen mit Limit liegen bei 4,78 / 4,56 / 4,52 € statt 0,16 / 1,62 / 0,82 €. Die Kapazitätsgrenze verbessert die dynamische Preisstrategie in allen drei Läufen, aber die feste Marge ohne Kapazitätslimit bleibt die ertragreichste Variante. Endmargen allein beweisen keine langfristige Stabilität.
+
 ## Temporäre Radius-Teststrategie
 
 `mein_lieferant_radius.py` ist eine separate Experimentdatei (ebenfalls Klasse `MeinLieferant`). Die ursprüngliche Preisformel `0.05 * ETA + 3.0` bleibt unverändert. Ein Gebot wird ausschließlich abgegeben, wenn die Manhattan-Distanz von der **aktuellen Position** zum Restaurant höchstens `GEBOTSRADIUS` (Startwert: 8 Zellen) beträgt. Der Radius bezieht sich nicht auf das Lieferziel, die ETA oder das Ende der Warteschlange. Die Manhattan-Distanz wird direkt mit Python berechnet (`abs(x_lieferant - x_restaurant) + abs(y_lieferant - y_restaurant)`), ohne Import einer zusätzlichen Hilfsfunktion oder Änderungen am Kurspaket.
@@ -133,6 +156,8 @@ Variiere anschließend `GEBOTSRADIUS` (z. B. 4, 6, 8, 10) und teste die Warteopt
 | [lieferanten/mein_lieferant_radius_dynamisch.py](lieferanten/mein_lieferant_radius_dynamisch.py) | Dynamische Warteposition ohne Distanzgewicht |
 | [lieferanten/mein_lieferant_radius_gewichtet.py](lieferanten/mein_lieferant_radius_gewichtet.py) | Dynamische Warteposition mit Distanzgewicht |
 | [lieferanten/mein_lieferant_radius_gewichtet_winstreak.py](lieferanten/mein_lieferant_radius_gewichtet_winstreak.py) | Gewichtete Warteposition mit historischer dynamischer Marge |
+| [lieferanten/mein_lieferant_radius_gewichtet_kapazitaet.py](lieferanten/mein_lieferant_radius_gewichtet_kapazitaet.py) | Gewichtete Warteposition, feste Marge, maximal ein offener Auftrag |
+| [lieferanten/mein_lieferant_radius_gewichtet_winstreak_kapazitaet.py](lieferanten/mein_lieferant_radius_gewichtet_winstreak_kapazitaet.py) | Gewichtete Warteposition, historische Winstreak, maximal ein offener Auftrag |
 | [lieferanten/_standortoptimierung.py](lieferanten/_standortoptimierung.py) | Gemeinsame Standortbewertung |
 | [lieferanten/_nachfrage.py](lieferanten/_nachfrage.py) | Gemeinsame stündliche Nachfragehistorie und Prognose |
 | [scripts/export_lieferant.py](scripts/export_lieferant.py) | Eigenständige Abgabedatei aus einer lokalen Strategie erzeugen |
