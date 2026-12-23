@@ -29,6 +29,21 @@ python -m lieferspiel.lauf --submission ../mein_lieferant.py --name Du --tage 10
 
 Die JSON-Ausgabe enthält Gewinn, Umsatz, Sprit, Aufträge, Tagesgewinne und Markt-Servierquote. Lokale Ergebnisdateien nicht einchecken; für Serienläufe den ignorierten Ordner `artifacts/` verwenden.
 
+## Temporäre Radius-Teststrategie
+
+`mein_lieferant_radius.py` ist eine separate Experimentdatei (ebenfalls Klasse `MeinLieferant`). Die ursprüngliche Preisformel `0.05 * ETA + 3.0` bleibt unverändert. Ein Gebot wird ausschließlich abgegeben, wenn die Manhattan-Distanz von der **aktuellen Position** zum Restaurant höchstens `GEBOTSRADIUS` (Startwert: 8 Zellen) beträgt. Der Radius bezieht sich nicht auf das Lieferziel, die ETA oder das Ende der Warteschlange.
+
+`WARTE_IM_ZENTRUM = True` behält zunächst die bisherige Warteposition bei, um den Radius isoliert zu testen. Mit `False` bleibt der Lieferant nach seiner letzten Lieferung an seiner aktuellen Position. Bei zu kleinem Radius kann er in einem Gebiet ohne nahe Restaurants dauerhaft ohne Gebote bleiben.
+
+Aus `uebungspaket/` mit gleichem Seed vergleichen:
+
+```bash
+python spiel_lokal.py ../mein_lieferant.py --tage 100 --seed 3
+python spiel_lokal.py ../mein_lieferant_radius.py --tage 100 --seed 3
+```
+
+Variiere anschließend `GEBOTSRADIUS` (z. B. 4, 6, 8, 10) und teste die Warteoption separat. Nur tatsächlich abgegebene Gebote beeinflussen die eigenen Gewinn-/Verlustserien; die Preisformel nutzt diese Serien nicht. Die bisherige Abgabedatei bleibt unverändert.
+
 ## Dokumentation und Projektstruktur
 
 | Pfad | Zweck |
@@ -37,6 +52,7 @@ Die JSON-Ausgabe enthält Gewinn, Umsatz, Sprit, Aufträge, Tagesgewinne und Mar
 | [docs/strategy.md](docs/strategy.md) | Strategie, Entwicklungsreihenfolge, Hypothesen und Auswahlkriterien |
 | [experiments/README.md](experiments/README.md) | Benchmark-Protokoll, Ausgangswerte und Versuchsplan |
 | [mein_lieferant.py](mein_lieferant.py) | Unsere einzige Abgabedatei: Klasse `MeinLieferant` |
+| [mein_lieferant_radius.py](mein_lieferant_radius.py) | Temporäre Radius-Testvariante, nicht die endgültige Abgabe |
 | [uebungspaket/README.md](uebungspaket/README.md) | Originalanleitung des Kurses |
 | `uebungspaket/lieferspiel/` | Offizielle lokale Simulationsengine (unverändert lassen) |
 | `tests/test_baseline.py` | Isolierte Vertragstests mit Mock-Schnittstelle, kein Ersatz für Simulationsläufe |

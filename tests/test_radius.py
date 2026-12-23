@@ -1,0 +1,70 @@
+"""Tests der separaten Radius-Teststrategie mit der offiziellen Schnittstelle."""
+import pathlib
+import sys
+import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+with patch.object(sys, "path", [str(ROOT), str(ROOT / "uebungspaket"), *sys.path]):
+    from lieferspiel import Auftrag, Vergabe, ZENTRUM
+    from mein_lieferant_radius import MeinLieferant
+
+
+class RadiusTests(unittest.TestCase):
+    def setUp(self):
+        self.bot = MeinLieferant()
+        self.bot.GEBOTSRADIUS = 5
+        self.lage = SimpleNamespace(position=(10, 10))
+
+    def order(self, cell, nr=1, eta=20):
+        return Auftrag(nr=nr, minute=120, restaurant=cell, ziel=(10, 11), eta=eta)
+
+    def test_inside_and_boundary_use_original_price(self):
+        for nr, cell in enumerate([(10, 10), (12, 12), (13, 12)], 1):
+            order = self.order(cell, nr)
+            self.assertEqual(self.bot.preis_fuer(order, self.lage), 4.0)
+            self.assertIn(nr, self.bot.gebote)
+
+    def test_outside_manhattan_radius_does_not_bid(self):
+        order = self.order((13, 13))
+        self.assertIsNone(self.bot.preis_fuer(order, self.lage))
+        self.assertNotIn(order.nr, self.bot.gebote)
+
+    def test_radius_uses_current_position(self):
+        order = self.order((1, 1))
+        self.assertIsNone(self.bot.preis_fuer(order, self.lage))
+        self.lage.position = (1, 2)
+        self.assertEqual(self.bot.preis_fuer(order, self.lage), 4.0)
+
+    def test_skipped_orders_do_not_change_streaks(self):
+        order = self.order((10, 11))
+        self.bot.preis_fuer(order, self.lage)
+        self.bot.auftrag_vergeben(order, Vergabe(order.nr, self.bot.name, 4.0, {}), self.lage)
+        skipped = self.order((0, 0), 2)
+        self.assertIsNone(self.bot.preis_fuer(skipped, self.lage))
+        self.bot.auftrag_vergeben(skipped, Vergabe(2, None, None, {}), self.lage)
+        self.assertEqual((self.bot.winstreak, self.bot.losestreak), (1, 0))
+        self.assertEqual(self.bot.orders_skipped, 1)
+        self.assertEqual(self.bot.orders_expired, 1)
+        self.assertEqual(self.bot.orders_observed, 2)
+        self.assertFalse(self.bot.gebote)
+
+    def test_lost_bid_counts_and_fixed_margin_does_not_change(self):
+        for nr in range(1, 5):
+            order = self.order((10, 11), nr)
+            self.assertEqual(self.bot.preis_fuer(order, self.lage), 4.0)
+            self.bot.auftrag_vergeben(order, Vergabe(nr, "Gegner", 3.0, {}), self.lage)
+        self.assertEqual(self.bot.losestreak, 4)
+        self.assertEqual(self.bot.orders_lost, 4)
+        self.assertFalse(self.bot.gebote)
+
+    def test_wait_modes(self):
+        self.lage.position = (2, 3)
+        self.assertEqual(self.bot.warteposition(self.lage), ZENTRUM)
+        self.bot.WARTE_IM_ZENTRUM = False
+        self.assertEqual(self.bot.warteposition(self.lage), (2, 3))
+
+
+if __name__ == "__main__":
+    unittest.main()
