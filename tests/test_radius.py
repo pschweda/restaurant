@@ -1,8 +1,9 @@
 """Tests der separaten Radius-Teststrategie mit der offiziellen Schnittstelle."""
+import importlib.util
 import pathlib
 import sys
 import unittest
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -30,6 +31,26 @@ class RadiusTests(unittest.TestCase):
         order = self.order((13, 13))
         self.assertIsNone(self.bot.preis_fuer(order, self.lage))
         self.assertNotIn(order.nr, self.bot.gebote)
+
+    def test_independent_of_manhattan_export(self):
+        # Simuliere eine Kursversion, die nur die bisherigen drei Importe
+        # bereitstellt und keine manhattan-Funktion exportiert.
+        package = ModuleType("lieferspiel")
+        package.Lieferant = MeinLieferant.__bases__[0]
+        package.SPRIT_JE_ZELLE = 0.05
+        package.ZENTRUM = (10, 10)
+        spec = importlib.util.spec_from_file_location(
+            "radius_without_manhattan", ROOT / "mein_lieferant_radius.py"
+        )
+        module = importlib.util.module_from_spec(spec)
+        with patch.dict(sys.modules, {"lieferspiel": package}):
+            spec.loader.exec_module(module)
+            bot = module.MeinLieferant()
+            bot.GEBOTSRADIUS = 5
+            # Restaurant links und unterhalb des Lieferanten: |−3| + |−2| = 5.
+            self.assertEqual(bot.preis_fuer(self.order((7, 8)), self.lage), 4.0)
+            # Ein zusätzlicher Schritt überschreitet den Radius.
+            self.assertIsNone(bot.preis_fuer(self.order((7, 7), nr=2), self.lage))
 
     def test_radius_uses_current_position(self):
         order = self.order((1, 1))
