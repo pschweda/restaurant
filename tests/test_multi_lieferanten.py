@@ -62,6 +62,7 @@ class MultiLieferantenTests(unittest.TestCase):
                             ignore=shutil.ignore_patterns("__pycache__"))
             folder = root / "lieferanten"
             folder.mkdir()
+            shutil.copy2(BASE.parent / "_nachfrage.py", folder / "_nachfrage.py")
             for name in ("alpha.py", "beta.py", "gamma.py"):
                 shutil.copy2(BASE, folder / name)
             # Diese Dateien dürfen nicht geladen werden, selbst wenn ihr Code ungültig ist.

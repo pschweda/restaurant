@@ -21,7 +21,7 @@ class WinstreakTests(unittest.TestCase):
         path = pathlib.Path(__file__).resolve().parents[1] / "lieferanten" / "mein_lieferant_winstreak.py"
         spec = importlib.util.spec_from_file_location("winstreak_under_test", path)
         module = importlib.util.module_from_spec(spec)
-        with patch.dict(sys.modules, {"lieferspiel": mock}):
+        with patch.dict(sys.modules, {"lieferspiel": mock}), patch.object(sys, "path", [str(path.parent), *sys.path]):
             spec.loader.exec_module(module)
         self.bot = module.MeinLieferant()
         self.nr = 0
@@ -31,7 +31,7 @@ class WinstreakTests(unittest.TestCase):
         self.nr += 1
         order = types.SimpleNamespace(nr=self.nr, eta=10, restaurant=(2, 3), minute=120)
         preis = self.bot.preis_fuer(order, None)
-        self.bot.auftrag_vergeben(order, types.SimpleNamespace(gewinner=winner), None)
+        self.bot.auftrag_vergeben(order, types.SimpleNamespace(gewinner=winner), types.SimpleNamespace(tag=1, minute=120))
         return preis
 
     def test_wins_then_losses_change_actual_price(self):
