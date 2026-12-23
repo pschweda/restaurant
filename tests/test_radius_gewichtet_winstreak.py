@@ -29,19 +29,24 @@ class RadiusWinstreakTests(unittest.TestCase):
         self.bot.auftrag_vergeben(a, SimpleNamespace(gewinner=winner), self.lage)
         return preis
 
-    def test_historische_margenentwicklung(self):
-        self.assertEqual([self.bid("WS") for _ in range(3)], [3.5] * 3)
+    def test_symmetrische_margenentwicklung(self):
+        self.assertEqual(self.bot.WINSTREAK_MIN, 2)
+        self.assertEqual(self.bot.LOSESTREAK_MIN, 2)
+        self.assertEqual([self.bid("WS") for _ in range(2)], [3.5] * 2)
         self.assertEqual(self.bid("WS"), 3.65)
         self.assertEqual(self.bid("Gegner"), 3.81)
-        self.assertEqual(self.bid(None), 3.64)
+        # Ein Verlust reicht nicht aus, erst nach zwei Verlusten sinkt die Marge.
+        self.assertEqual(self.bid(None), 3.81)
         self.assertEqual(self.bot.losestreak, 2)
+        self.assertEqual(self.bid(None), 3.64)
+        self.assertEqual(self.bot.losestreak, 3)
         self.assertEqual(self.bot.gebote, set())
 
     def test_nichtgebote_ändern_weder_serien_noch_marge(self):
-        for _ in range(3):
+        for _ in range(2):
             self.bid("WS")
         self.assertIsNone(self.bid("Gegner", (19, 19)))
-        self.assertEqual(self.bot.winstreak, 3)
+        self.assertEqual(self.bot.winstreak, 2)
         self.assertEqual(self.bot.ADJUSTED_MARGIN, 3.0)
         self.assertEqual(self.bid("Gegner"), 3.65)
         marge = self.bot.ADJUSTED_MARGIN
@@ -66,8 +71,9 @@ class RadiusWinstreakTests(unittest.TestCase):
 
     def test_marge_bleibt_ueber_tage(self):
         self.bid("Gegner")
-        self.bid("WS")
+        self.bid("Gegner")
         self.lage.tag = 2
+        self.assertEqual(self.bid("WS"), 3.35)
         self.assertEqual(self.bid("WS"), 3.35)
 
 
