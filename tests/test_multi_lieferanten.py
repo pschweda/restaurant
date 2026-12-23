@@ -2,6 +2,7 @@
 import json
 import os
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -9,16 +10,16 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "uebungspaket" / "spiel_lokal.py"
-BASE = ROOT / "mein_lieferant.py"
-RADIUS = ROOT / "mein_lieferant_radius.py"
+BASE = ROOT / "lieferanten" / "mein_lieferant.py"
+RADIUS = ROOT / "lieferanten" / "mein_lieferant_radius.py"
 
 
 class MultiLieferantenTests(unittest.TestCase):
-    def run_local(self, *args):
+    def run_local(self, *args, script=SCRIPT):
         # Jeder Lauf bekommt ein eigenes Arbeitsverzeichnis und echte JSON-/HTML-Ausgaben.
         with tempfile.TemporaryDirectory() as tmp:
             result = subprocess.run(
-                [sys.executable, str(SCRIPT), *map(str, args), "--tage", "1",
+                [sys.executable, str(script), *map(str, args), "--tage", "1",
                  "--seed", "3", "--kein-browser", "--out", "result.json",
                  "--replay", "replay.json"],
                 cwd=tmp, capture_output=True, text=True, encoding="utf-8",
@@ -42,7 +43,47 @@ class MultiLieferantenTests(unittest.TestCase):
 
     def test_default_from_other_directory(self):
         data, _, _, _ = self.run_local()
-        self.assertEqual(data["lieferanten"][0]["name"], "Du")
+        # Ohne Dateiauswahl werden alle vorhandenen Strategien automatisch geladen.
+        expected = {p.stem for p in (ROOT / "lieferanten").glob("*.py")
+                    if p.is_file() and not p.name.startswith("_")}
+        own = {row["name"] for row in data["lieferanten"] if row["ist_einreichung"]}
+        self.assertEqual(own, expected)
+        self.assertEqual(len(data["lieferanten"]), len(expected) + 3)
+
+    def test_auto_discovery_new_strategy_and_disabled_files(self):
+        # Eine neue Datei ohne Änderungen an der Spieldatei hinzufügen.
+        # Das temporäre Projekt schützt den echten Lieferantenordner vor Testdateien.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            package = root / "uebungspaket"
+            package.mkdir()
+            shutil.copy2(SCRIPT, package / SCRIPT.name)
+            shutil.copytree(SCRIPT.parent / "lieferspiel", package / "lieferspiel",
+                            ignore=shutil.ignore_patterns("__pycache__"))
+            folder = root / "lieferanten"
+            folder.mkdir()
+            for name in ("alpha.py", "beta.py", "gamma.py"):
+                shutil.copy2(BASE, folder / name)
+            # Diese Dateien dürfen nicht geladen werden, selbst wenn ihr Code ungültig ist.
+            (folder / "_archiv.py").write_text("ungültiger Python-Code!", encoding="utf-8")
+            (folder / "__init__.py").write_text("ungültiger Python-Code!", encoding="utf-8")
+            (folder / "notizen.txt").write_text("Notizen", encoding="utf-8")
+            (folder / "unterordner.py").mkdir()
+            data, replay, _, _ = self.run_local("--bots=", script=package / SCRIPT.name)
+            self.assertEqual([row["name"] for row in data["lieferanten"]],
+                             ["alpha", "beta", "gamma"])
+            self.assertEqual(len(replay["tage"][0]["kuriere"]), 3)
+
+            # Ein leerer aktiver Ordner soll eine verständliche Fehlermeldung liefern.
+            for name in ("alpha.py", "beta.py", "gamma.py"):
+                (folder / name).unlink()
+            result = subprocess.run(
+                [sys.executable, str(package / SCRIPT.name), "--kein-browser"],
+                cwd=tmp, capture_output=True, text=True, encoding="utf-8",
+                env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Keine aktiven Lieferanten", result.stderr)
 
     def test_two_own_plus_bots_and_replay(self):
         data, replay, html, stdout = self.run_local(BASE, RADIUS)

@@ -7,7 +7,7 @@ from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-with patch.object(sys, "path", [str(ROOT), str(ROOT / "uebungspaket"), *sys.path]):
+with patch.object(sys, "path", [str(ROOT / "lieferanten"), str(ROOT / "uebungspaket"), *sys.path]):
     from lieferspiel import Auftrag, Vergabe, ZENTRUM
     from mein_lieferant_radius import MeinLieferant
 
@@ -40,7 +40,7 @@ class RadiusTests(unittest.TestCase):
         package.SPRIT_JE_ZELLE = 0.05
         package.ZENTRUM = (10, 10)
         spec = importlib.util.spec_from_file_location(
-            "radius_without_manhattan", ROOT / "mein_lieferant_radius.py"
+            "radius_without_manhattan", ROOT / "lieferanten" / "mein_lieferant_radius.py"
         )
         module = importlib.util.module_from_spec(spec)
         with patch.dict(sys.modules, {"lieferspiel": package}):

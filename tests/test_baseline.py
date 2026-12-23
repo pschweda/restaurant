@@ -17,7 +17,7 @@ def load_courier():
     mock.Lieferant = MockLieferant
     mock.SPRIT_JE_ZELLE = 0.05
     mock.ZENTRUM = (10, 10)
-    path = pathlib.Path(__file__).resolve().parents[1] / "mein_lieferant.py"
+    path = pathlib.Path(__file__).resolve().parents[1] / "lieferanten" / "mein_lieferant.py"
     spec = importlib.util.spec_from_file_location("courier_under_test", path)
     module = importlib.util.module_from_spec(spec)
     with patch.dict(sys.modules, {"lieferspiel": mock}):

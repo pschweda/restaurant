@@ -138,7 +138,7 @@ Der offizielle Simulationskern (Spielregeln, Nachfrage, Motor, Bots) bleibt unve
 
 Gelbe Quadrate markieren Restaurants, farbige Punkte die Lieferanten (eigener lokal „Du“). Grüne Bestellungslinien bedeuten vergeben, graue verfallen. Tag, Geschwindigkeit und Minute sind auswählbar, einschließlich Nachspiel. Prüfen: Entfernung zum Restaurant bei Bestellung, Leerfahrten, konkurrierende Positionen, Warteschlangen und sichtbare Veränderung von Tag 1 zu späteren Tagen. Für exakte Zahlen die Ergebnistabelle/JSON verwenden; die Bestellungslinie zeigt nicht die tatsächlich gefahrene Route.
 
-- Lokal: standardmäßig 20 Tage, Seed 1, drei Kurs-Bots; Anzahl und Seed frei wählbar. Mehrere lokale eigene Dateien können gemeinsam antreten; die Auftragszahl skaliert mit der Teilnehmerzahl.
+- Lokal: standardmäßig 20 Tage, Seed 1, drei Kurs-Bots; Anzahl und Seed frei wählbar. Ohne Dateiauswahl werden alle aktiven .py-Dateien im Ordner `lieferanten/` automatisch geladen (Dateien mit führendem Unterstrich ausgenommen). Mehrere lokale eigene Dateien können gezielt gemeinsam antreten; die Auftragszahl skaliert mit der Teilnehmerzahl.
 - Plattform: 20 Tage gegen drei Kurs-Bots; geheime Marktparameter, höchstens zehn Uploads je Gruppe und Tag, nur ein Lauf gleichzeitig. Gewinntabelle, Gewinnverlauf und Replay.
 - Turnier: 100 Tage gegen andere Gruppen mit neuen Zufallszahlen.
 - Abgabe: eine Python-Datei mit der vorgeschriebenen Klasse; Python 3.10+, Standardbibliothek und öffentliche Schnittstelle. Keine Dateien, Netzwerkzugriffe, Threads. Endliche nichtnegative numerische Gebote oder None; gültige ganzzahlige Wartezelle. Fehler oder ungültige Werte brechen den Lauf ab.

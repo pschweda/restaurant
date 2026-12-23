@@ -14,33 +14,42 @@ Python 3.10+; keine Drittanbieter-Pakete erforderlich. Das offizielle Übungspak
 python -m unittest discover -s tests -v
 cd uebungspaket
 python spiel_lokal.py
-python spiel_lokal.py ../mein_lieferant.py
-python spiel_lokal.py ../mein_lieferant.py --tage 100 --seed 3
-python spiel_lokal.py ../mein_lieferant.py --kein-browser
+python spiel_lokal.py ../lieferanten/mein_lieferant.py
+python spiel_lokal.py ../lieferanten/mein_lieferant.py --tage 100 --seed 3
+python spiel_lokal.py ../lieferanten/mein_lieferant.py --kein-browser
 ```
 
-Der lokale Start simuliert standardmäßig 20 Tage gegen drei Kurs-Bots und erzeugt `uebungspaket/replay.html` mit Ergebnistabelle und animierter Stadt. `--kein-browser` unterdrückt nur das automatische Öffnen.
+Der lokale Start simuliert standardmäßig alle aktiven Strategien aus `lieferanten/` über 20 Tage gegen drei Kurs-Bots und erzeugt `uebungspaket/replay.html` mit Ergebnistabelle und animierter Stadt. `--kein-browser` unterdrückt nur das automatische Öffnen.
 
 Für automatisierte, reproduzierbare Vergleiche ohne Replay-Erzeugung (aus `uebungspaket/`):
 
 ```bash
-python -m lieferspiel.lauf --submission ../mein_lieferant.py --name Du --tage 100 --seed 3 --out ergebnis.json
+python -m lieferspiel.lauf --submission ../lieferanten/mein_lieferant.py --name Du --tage 100 --seed 3 --out ergebnis.json
 ```
 
 Die JSON-Ausgabe enthält Gewinn, Umsatz, Sprit, Aufträge, Tagesgewinne und Markt-Servierquote. Lokale Ergebnisdateien nicht einchecken; für Serienläufe den ignorierten Ordner `artifacts/` verwenden.
 
-## Mehrere eigene Lieferanten im selben Lauf
+## Automatischer Lieferantenordner
+
+Alle eigenen Strategien liegen in `lieferanten/`. Bei einem Start ohne Dateipfade werden sämtliche direkt darin liegenden `.py`-Dateien alphabetisch geladen. Jede Datei muss ihre eigene Klasse `MeinLieferant` enthalten und unabhängig als einzelne Kursabgabe verwendbar sein. Neue Varianten einfach dort anlegen; keine Änderung an `spiel_lokal.py` nötig. Dateien mit führendem Unterstrich (z. B. `_archiv.py`) werden übersprungen; Unterordner und andere Dateitypen ebenfalls. Ein leerer Ordner führt zu einer verständlichen Fehlermeldung.
+
+```bash
+python spiel_lokal.py --tage 100 --seed 3
+python spiel_lokal.py --tage 100 --seed 3 --bots=
+```
+
+## Mehrere eigene Lieferanten gezielt auswählen
 
 Aus `uebungspaket/` können beliebig viele eigene Python-Dateien vor den Optionen stehen. Jede muss die Klasse `MeinLieferant` enthalten; sie wird separat geladen. Bei mehreren Dateien dienen die Dateinamen (ohne .py) als Anzeigenamen in Tabelle und Replay.
 
 ```bash
-python spiel_lokal.py ../mein_lieferant.py ../mein_lieferant_radius.py --tage 100 --seed 3
+python spiel_lokal.py ../lieferanten/mein_lieferant.py ../lieferanten/mein_lieferant_radius.py --tage 100 --seed 3
 ```
 
-Standardmäßig spielen zusätzlich die drei Kurs-Bots mit. Nur die beiden eigenen Lieferanten gegeneinander antreten lassen:
+Standardmäßig spielen zusätzlich die drei Kurs-Bots mit. Nur die beiden ausgewählten eigenen Lieferanten gegeneinander antreten lassen:
 
 ```bash
-python spiel_lokal.py ../mein_lieferant.py ../mein_lieferant_radius.py --tage 100 --seed 3 --bots=
+python spiel_lokal.py ../lieferanten/mein_lieferant.py ../lieferanten/mein_lieferant_radius.py --tage 100 --seed 3 --bots=
 ```
 
 `--kein-browser` funktioniert weiterhin. `--out ergebnis.json` speichert die Resultate inklusive `gewinn_pro_tag_alle` bei mehreren Einreichungen. Durch die zusätzliche Konkurrenz verändert sich auch die Nachfrage (erwartete Bestellungen pro Lieferant); für isolierte Strategievergleiche weiterhin einzelne Läufe mit identischer Teilnehmerzahl, Markt und Seed verwenden.
@@ -56,11 +65,11 @@ Die Erweiterung ist nur für lokale Experimente. Auf der Kursplattform weiterhin
 Aus `uebungspaket/` mit gleichem Seed vergleichen:
 
 ```bash
-python spiel_lokal.py ../mein_lieferant.py --tage 100 --seed 3
-python spiel_lokal.py ../mein_lieferant_radius.py --tage 100 --seed 3
+python spiel_lokal.py ../lieferanten/mein_lieferant.py --tage 100 --seed 3
+python spiel_lokal.py ../lieferanten/mein_lieferant_radius.py --tage 100 --seed 3
 ```
 
-Variiere anschließend `GEBOTSRADIUS` (z. B. 4, 6, 8, 10) und teste die Warteoption separat. Nur tatsächlich abgegebene Gebote beeinflussen die eigenen Gewinn-/Verlustserien; die Preisformel nutzt diese Serien nicht. Die bisherige Abgabedatei bleibt unverändert.
+Variiere anschließend `GEBOTSRADIUS` (z. B. 4, 6, 8, 10) und teste die Warteoption separat. Nur tatsächlich abgegebene Gebote beeinflussen die eigenen Gewinn-/Verlustserien; die Preisformel nutzt diese Serien nicht. Die bisherige Strategie bleibt unverändert; beide Dateien wurden lediglich in den Lieferantenordner verschoben.
 
 ## Dokumentation und Projektstruktur
 
@@ -69,15 +78,15 @@ Variiere anschließend `GEBOTSRADIUS` (z. B. 4, 6, 8, 10) und teste die Warteopt
 | [docs/simulation.md](docs/simulation.md) | Spielregeln, Simulationsablauf, Datenschnittstelle, Architektur und Bewertung |
 | [docs/strategy.md](docs/strategy.md) | Strategie, Entwicklungsreihenfolge, Hypothesen und Auswahlkriterien |
 | [experiments/README.md](experiments/README.md) | Benchmark-Protokoll, Ausgangswerte und Versuchsplan |
-| [mein_lieferant.py](mein_lieferant.py) | Unsere einzige Abgabedatei: Klasse `MeinLieferant` |
-| [mein_lieferant_radius.py](mein_lieferant_radius.py) | Temporäre Radius-Testvariante, nicht die endgültige Abgabe |
+| [lieferanten/mein_lieferant.py](lieferanten/mein_lieferant.py) | Bisherige Hauptstrategie: Klasse `MeinLieferant` |
+| [lieferanten/mein_lieferant_radius.py](lieferanten/mein_lieferant_radius.py) | Temporäre Radius-Testvariante, nicht die endgültige Abgabe |
 | [uebungspaket/README.md](uebungspaket/README.md) | Originalanleitung des Kurses |
 | `uebungspaket/lieferspiel/` | Offizieller Simulationskern; lokale Erweiterung nur in der CLI und Replay-Anzeige |
 | `tests/test_baseline.py` | Isolierte Vertragstests mit Mock-Schnittstelle, kein Ersatz für Simulationsläufe |
 
 ## Abgabe und Bewertung
 
-Nur `mein_lieferant.py` hochladen. Klasse `MeinLieferant(Lieferant)` mit `preis_fuer`, `warteposition` und `auftrag_vergeben`; nur Python-Standardbibliothek und öffentliche Kursschnittstelle, kein Datei-/Netzwerkzugriff, keine Threads. Maximal 2 s je Methodenaufruf und 45 s insgesamt auf der Plattform.
+Nur die ausgewählte eigenständige Strategie-Datei aus `lieferanten/` hochladen, nicht den Ordner oder Simulator. Klasse `MeinLieferant(Lieferant)` mit `preis_fuer`, `warteposition` und `auftrag_vergeben`; nur Python-Standardbibliothek und öffentliche Kursschnittstelle, kein Datei-/Netzwerkzugriff, keine Threads. Maximal 2 s je Methodenaufruf und 45 s insgesamt auf der Plattform.
 
 [Kursplattform](https://bangouro.com/kurs/): 20 Tage gegen die drei Bots; höchstens 10 Uploads je Gruppe und Tag, nur ein laufender Versuch gleichzeitig. Finale: 100 Tage gegen andere Gruppen mit neuen Zufallszahlen. Zugangsdaten nicht in die Dokumentation, den Quellcode oder das Repository aufnehmen.
 
