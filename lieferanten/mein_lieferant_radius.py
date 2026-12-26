@@ -1,4 +1,4 @@
-"""Temporäre Testvariante: Gebote nur im lokalen Abholradius."""
+"""Radiusstrategie: Gebote nur bis zu 8 Manhattan-Zellen Abholdistanz, mit ETA-basierten Kosten und 3 Euro fester Marge; standardmäßig Warten im Zentrum, alternativ am Lieferort."""
 
 # Nur die bereits für den ursprünglichen Lieferanten benötigten Importe.
 from lieferspiel import Lieferant, SPRIT_JE_ZELLE, ZENTRUM
