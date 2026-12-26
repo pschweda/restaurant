@@ -1,4 +1,4 @@
-"""Radius-Testvariante: Gebote bis 8 Zellen Abholdistanz bei 3 Euro fester Marge; trotz Dateinamen aktuell Warten im Zentrum, Verbleib am Lieferort nur bei WARTE_IM_ZENTRUM = False; Nachfrage wird lokal gezählt."""
+"""Temporäre Testvariante: Gebote nur im lokalen Abholradius."""
 
 # Nur die bereits für den ursprünglichen Lieferanten benötigten Importe.
 from lieferspiel import Lieferant, SPRIT_JE_ZELLE, ZENTRUM
@@ -13,7 +13,7 @@ class MeinLieferant(Lieferant):
 
     # True: bisherige Warteposition (Zentrum), für einen isolierten Radius-Test.
     # False: nach der letzten Lieferung an der aktuellen Position bleiben.
-    WARTE_IM_ZENTRUM = True
+    WARTE_IM_ZENTRUM = False
 
     def __init__(self):
         super().__init__("Radius")

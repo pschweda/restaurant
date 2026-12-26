@@ -6,6 +6,6 @@ class MeinLieferant(StatistikPreisLieferant):
     NAME = "RadiusGewichtetErwartungKapazitaet"
     PREIS_MODUS = "kapazitaet"
     KAPAZITAET_ANPASSEN = True  # False: Erwartungswert ohne Kapazitätsanpassung
-    ZIELQUOTEN_FREI = 0.80
-    ZIELQUOTEN_AUSGELASTET = 0.20
+    ZIELQUOTEN_FREI = 0.30
+    ZIELQUOTEN_AUSGELASTET = 0.105
     AUSLASTUNG_MINUTEN = 30
