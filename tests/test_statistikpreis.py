@@ -23,6 +23,10 @@ class StatistikPreisTests(unittest.TestCase):
                             v, f"preis_test_{v}", lokale_importe=True)
             for v in VARIANTEN
         ]
+        # Die ursprüngliche Kurve isoliert testen, unabhängig von späterer Parameterwahl.
+        self.bots[2].ZIELQUOTEN_FREI = 0.80
+        self.bots[2].ZIELQUOTEN_AUSGELASTET = 0.20
+        self.bots[2].AUSLASTUNG_MINUTEN = 30
         self.lage = Lage(1, 120, (0, 0), False, [], {}, 0, 0)
         self.auftrag = Auftrag(123, 120, (1, 0), (3, 0), eta=3)
 
@@ -82,7 +86,7 @@ class StatistikPreisTests(unittest.TestCase):
 
     def test_einzeldatei_export(self):
         with tempfile.TemporaryDirectory() as tmp:
-            for v in VARIANTEN:
+            for v in (*VARIANTEN, "erwartung_kapazitaet_leerlauf"):
                 path = Path(tmp) / (v + ".py")
                 source = FOLDER / f"mein_lieferant_radius_gewichtet_{v}.py"
                 subprocess.run([sys.executable, str(ROOT / "scripts/export_lieferant.py"),
