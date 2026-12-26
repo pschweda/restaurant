@@ -1,4 +1,4 @@
-"""Experiment: gewichtete Radius-Strategie mit symmetrischen Winstreak-Schwellen."""
+"""Gewichtete Radiusstrategie mit adaptiver Marge: Abholradius 8 Zellen, distanzgewichtete 60-Minuten-Standortprognose; ab zwei eigenen Gebotssiegen bzw. -verlusten in Folge steigt bzw. sinkt die Marge je weiterem Gebot um 5 %."""
 
 # Nur die bereits für den ursprünglichen Lieferanten benötigten Importe.
 from lieferspiel import Lieferant, SPRIT_JE_ZELLE, ZENTRUM

@@ -1,3 +1,4 @@
+"""Referenzstrategie: Gebote für alle Aufträge mit ETA-basierten Kosten und 3 Euro fester Marge; Rückkehr zur Stadtmitte, Nachfragehistorie nur zur Auswertung."""
 # FINAL PROJECT — FOOD DELIVERY: LOCATION AND PRICING
 # University of Duisburg-Essen | Python programming course
 #
@@ -46,7 +47,6 @@
 #
 # IMPLEMENTATION
 #
-"""Ursprüngliche Referenzstrategie mit fester Marge."""
 from lieferspiel import Lieferant, SPRIT_JE_ZELLE, ZENTRUM
 from _nachfrage import NachfrageHistorie
 

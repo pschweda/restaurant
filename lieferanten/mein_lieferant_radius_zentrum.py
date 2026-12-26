@@ -1,4 +1,4 @@
-"""Temporäre Testvariante: Gebote nur im lokalen Abholradius."""
+"""Radius-Testvariante: Gebote bis 8 Zellen Abholdistanz bei 3 Euro fester Marge; standardmäßig Rückkehr ins Zentrum, alternativ Verbleib am Lieferort; lokale Nachfragezählung ohne Standortoptimierung."""
 
 # Nur die bereits für den ursprünglichen Lieferanten benötigten Importe.
 from lieferspiel import Lieferant, SPRIT_JE_ZELLE, ZENTRUM

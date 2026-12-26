@@ -1,4 +1,4 @@
-"""Radius-Strategie mit dynamischer Warteposition (ohne Distanzgewichtung)."""
+"""Dynamische Radiusstrategie: Gebote bis 8 Zellen Abholdistanz bei 3 Euro fester Marge; Warteposition maximiert die erwarteten Bestellungen der nächsten 60 Minuten im Radius ohne Distanzgewichtung."""
 
 # Nur die bereits für den ursprünglichen Lieferanten benötigten Importe.
 from lieferspiel import Lieferant, SPRIT_JE_ZELLE, ZENTRUM

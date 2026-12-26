@@ -1,4 +1,4 @@
-"""Gewichteter Radius mit fester Marge und Kapazitätslimit."""
+"""Gewichtete Radiusstrategie mit Kapazitätslimit: feste Marge von 3 Euro, Abholradius 8 Zellen und eine nach Distanz gewichtete 60-Minuten-Nachfrageprognose zur Standortwahl; keine Gebote bei offenen Aufträgen."""
 
 # Nur die bereits für den ursprünglichen Lieferanten benötigten Importe.
 from lieferspiel import Lieferant, SPRIT_JE_ZELLE, ZENTRUM

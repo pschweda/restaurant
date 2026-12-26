@@ -1,3 +1,4 @@
+"""Historische Winstreak-Strategie: Gebote für alle Aufträge, Rückkehr zur Stadtmitte; die zunächst 3 Euro hohe Marge steigt ab drei Siegen bzw. sinkt bereits ab einem Verlust in Folge je weiterem Gebot um 5 %."""
 # FINAL PROJECT — FOOD DELIVERY: LOCATION AND PRICING
 # University of Duisburg-Essen | Python programming course
 #
@@ -46,7 +47,6 @@
 #
 # IMPLEMENTATION
 #
-"""Teststrategie: dynamische Marge anhand der bisherigen Winstreak-Logik."""
 from lieferspiel import Lieferant, SPRIT_JE_ZELLE, ZENTRUM
 from _nachfrage import NachfrageHistorie
 

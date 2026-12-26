@@ -1,4 +1,4 @@
-"""Gewichteter Radius mit Winstreak und Kapazitätslimit."""
+"""Gewichtete Radiusstrategie mit Winstreak und Kapazitätslimit: 8 Zellen Abholradius, distanzgewichtete 60-Minuten-Standortprognose und 5 % Margenanpassung je Gebot ab zwei Siegen bzw. Verlusten; keine Gebote bei offenen Aufträgen."""
 
 # Nur die bereits für den ursprünglichen Lieferanten benötigten Importe.
 from lieferspiel import Lieferant, SPRIT_JE_ZELLE, ZENTRUM
