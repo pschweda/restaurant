@@ -105,6 +105,18 @@ Historischer lokaler Vergleich der alten 3:1-Regel über je 100 Tage gegen die d
 
 Die historische Anpassung erhöht die Zahl gewonnener Aufträge, senkt jedoch in allen drei Läufen den Gewinn deutlich. Die feste Marge diente daher als Referenz für die neue 2:2-Regel.
 
+### Drei statistische Preisexperimente
+
+Alle drei verwenden dieselbe gewichtete Warteposition (Radius 8, Prognose 60 Minuten, Distanzgewicht 0.2) und dieselbe Marktpreisstatistik in `_statistikpreis.py`. Sie lernen je Lieferdistanzgruppe (1–2, 3–4, 5–6, 7–8 Zellen) den Mittelwert und die Stichprobenvarianz fremder Zuschlagspreise über alle Tage, auch bei Nichtgeboten. Eigene Zuschläge und Verfälle bleiben ausgeschlossen. Bei weniger als zehn Beobachtungen je Gruppe gilt die ursprüngliche ETA-basierte Preisformel; die direkten zusätzlichen FIFO-Fahrkosten sind die Preisuntergrenze.
+
+| Datei | Gebotsregel |
+| --- | --- |
+| `mein_lieferant_radius_gewichtet_erwartung.py` | Erwartungswert |
+| `mein_lieferant_radius_gewichtet_erwartung_abschlag.py` | Erwartungswert abzüglich konfigurierbarer 10 % |
+| `mein_lieferant_radius_gewichtet_erwartung_kapazitaet.py` | Normalverteilungsquantil: modellierte Zielquote sinkt linear von 80 % bei freier Kapazität auf 20 % ab 30 Minuten Restarbeit; per `KAPAZITAET_ANPASSEN = False` deaktivierbar |
+
+Die Verteilung fremder Zuschlagspreise ist nur eine Näherung für die eigene Zuschlagschance: gegnerische ETA, verlorene Gebote und Zahlungsbereitschaft bleiben unbekannt. Die Zielquoten sind keine garantierten oder kalibrierten Gewinnwahrscheinlichkeiten. Bei Varianz null wird der Erwartungswert verwendet. Es gibt keine Winstreak-Margenanpassung und kein hartes Auftragslimit. Alle drei Varianten sind einzeln exportierbar mit `scripts/export_lieferant.py`.
+
 ## Kapazitätslimit für gewichtete Radiusstrategien
 
 Vier Varianten bilden einen kontrollierten Vergleich von fester/dynamischer Marge und freier/begrenzter Auftragsannahme:
