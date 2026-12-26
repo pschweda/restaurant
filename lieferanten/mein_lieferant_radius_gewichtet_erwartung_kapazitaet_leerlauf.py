@@ -9,7 +9,7 @@ class MeinLieferant(StatistikPreisLieferant):
     ZIELQUOTEN_AUSGELASTET = 0.105
     ZIELQUOTEN_FREI = 0.30
     AUSLASTUNG_MINUTEN = 20  # ab dieser Restarbeit minimale Zielquote
-    LEERLAUF_MINUTEN = 5     # ab diesem Stillstand maximale Zielquote
+    LEERLAUF_MINUTEN = 2     # ab diesem Stillstand maximale Zielquote
 
     def __init__(self):
         super().__init__()
