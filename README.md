@@ -119,6 +119,18 @@ Alle fünf verwenden dieselbe gewichtete Warteposition (Radius 8, Prognose 60 Mi
 
 Die Verteilung fremder Zuschlagspreise ist nur eine Näherung für die eigene Zuschlagschance: gegnerische ETA, verlorene Gebote und Zahlungsbereitschaft bleiben unbekannt. Die Zielquoten sind keine garantierten oder kalibrierten Gewinnwahrscheinlichkeiten. Bei Varianz null wird der Erwartungswert verwendet. Es gibt keine Winstreak-Margenanpassung und kein hartes Auftragslimit. Alle fünf Varianten sind einzeln exportierbar mit `scripts/export_lieferant.py`.
 
+### Reiner Tracker ohne statistische Preisverteilung
+
+`mein_lieferant_radius_gewichtet_tracker.py` behält Radius 8, Nachfrageprognose 60 Minuten und Distanzgewicht 0.2 bei. Er verwendet ausschließlich den ETA-bereinigten Konkurrenzscore des Trackers, direkte FIFO-Fahrtkosten und die einstellbaren Margengrenzen. Ohne Konkurrenzinformation gilt die Startmarge. Keine Marktpreisverteilung, Zielquote, Stillstandsregel, Zufallsentscheidung oder Winstreak-Preisanpassung. Die Nachfragehistorie und die gegnerspezifisch gelernte Marge bleiben erhalten.
+
+Die Variante ist bei verfügbarer Konkurrenzinformation preisgleich zum Hybrid mit `TRACKER_GEWICHT = 1.0` (bei identischen Parametern), benötigt aber keine statistische Preislogik mehr. Der bestehende gewichtete Radius mit fester Marge bleibt eine weitere Kontrollgruppe. Ergebnisse: [Benchmark-Protokoll](experiments/README.md).
+
+Export als einzelne Abgabedatei:
+
+```bash
+python scripts/export_lieferant.py lieferanten/mein_lieferant_radius_gewichtet_tracker.py
+```
+
 ## Kapazitätslimit für gewichtete Radiusstrategien
 
 Vier Varianten bilden einen kontrollierten Vergleich von fester/dynamischer Marge und freier/begrenzter Auftragsannahme:

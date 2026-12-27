@@ -101,3 +101,25 @@ python scripts/benchmark_hybrid_tracker.py --tage 100 --seeds 101 102 103 --szen
 python scripts/benchmark_hybrid_tracker.py --tage 100 --seeds 101 102 103 --szenario stark
 ```
 Mit `--gewichte 0.5 0.75 1` ist die Gewichtsauswahl frei einstellbar, mit `--workers 4` optional parallel.
+
+## Reiner Tracker ohne statistische Preisverteilung (27.12.2026)
+
+Ablation: `mein_lieferant_radius_gewichtet_tracker.py` übernimmt unverändert die Radius-/Nachfragepositionierung und Trackerparameter des Hybrids. Der Preis hängt ausschließlich von geschätztem besten Konkurrenzscore, eigener ETA, direkten Zusatzkosten und Margengrenzen ab. Ohne Gegnerinformationen gilt die begrenzte Tracker-Startmarge statt des Statistikpreises. Kein Preisquantil und keine Kapazitäts-/Stillstands-Zielquote. Der Tracker lernt weiterhin gegnerspezifische Margen aus beobachteten Zuschlägen.
+
+Gepaarter Vergleich über 30 Tage, Seeds 104–106, vier Teilnehmer pro Lauf, gleiche Gegnerfelder wie oben. Mittelwerte kumulierter Gewinne und abgeschlossener Aufträge:
+
+| Variante | Gewinn Kurs (€) | Aufträge Kurs | Gewinn Stark (€) | Aufträge Stark | Platz 1 Stark |
+|---|---:|---:|---:|---:|---:|
+| Feste Marge | 2.502,57 | 857,00 | 1.399,53 | 497,67 | 0/3 |
+| Statistik Kapazität | 2.666,40 | 779,00 | 949,73 | 315,00 | 0/3 |
+| Statistik Stillstand (0 % Tracker) | 2.655,62 | 782,67 | 978,58 | 322,33 | 0/3 |
+| Hybrid (75 % Tracker) | 2.919,21 | 795,00 | 1.584,14 | 542,33 | 1/3 |
+| Hybrid (100 % Tracker) | 2.915,46 | 863,67 | 1.689,93 | 695,00 | 3/3 |
+| Reiner Tracker | 2.915,46 | 863,67 | 1.689,93 | 695,00 | 3/3 |
+
+Alle Varianten gewannen 3/3 Kursläufe. Gewinne pro Seed (104/105/106): reiner Tracker Kurs 2963,68 / 2953,11 / 2829,59; Stark 1623,72 / 1822,67 / 1623,41. Hybrid 75 % Kurs 2823,14 / 2940,54 / 2993,96; Stark 1673,67 / 1514,03 / 1564,72. Reiner Tracker und Hybrid 100 % waren in allen sechs Läufen ergebnisgleich. Gegen starke Gegner +6,7 % Gewinn gegenüber Hybrid 75 %, bei 28,1 % mehr Aufträgen. Der Umsatz pro abgeschlossenen Auftrag sank dabei von ca. 3,65 auf 3,14 €: Die Mengen-/Margenwirkung spricht nicht dafür, pauschal höhere Gebote als Vorteil anzunehmen; aus aggregierten Umsätzen sind keine kausalen Aussagen über einzelne Gebotspreise möglich. Kein allgemeingültiger Gewinnernachweis, nur drei Seeds je festem Gegnerfeld.
+
+```bash
+python scripts/benchmark_hybrid_tracker.py --tage 30 --seeds 104 105 106 --gewichte 0 0.75 1 --rein --fest --kapazitaet --szenario kurs
+python scripts/benchmark_hybrid_tracker.py --tage 30 --seeds 104 105 106 --gewichte 0 0.75 1 --rein --fest --kapazitaet --szenario stark
+```
