@@ -119,6 +119,17 @@ Alle fünf verwenden dieselbe gewichtete Warteposition (Radius 8, Prognose 60 Mi
 
 Die Verteilung fremder Zuschlagspreise ist nur eine Näherung für die eigene Zuschlagschance: gegnerische ETA, verlorene Gebote und Zahlungsbereitschaft bleiben unbekannt. Die Zielquoten sind keine garantierten oder kalibrierten Gewinnwahrscheinlichkeiten. Bei Varianz null wird der Erwartungswert verwendet. Es gibt keine Winstreak-Margenanpassung und kein hartes Auftragslimit. Alle fünf Varianten sind einzeln exportierbar mit `scripts/export_lieferant.py`.
 
+### Zwei getrennte Hybrid-Experimente
+
+Die folgenden Lieferanten erben die Parameter und Preisregel des bisherigen Hybrids; jeweils nur ein Baustein ändert sich. Die bisherige Hybridvariante bleibt Referenz.
+
+| Datei | Änderung | Neue Parameter |
+| --- | --- | --- |
+| `mein_lieferant_radius_gewichtet_erwartung_kapazitaet_leerlauf_tracker_zukunft.py` | Bei laufenden/eingereihten Lieferungen wird der Radius ab dem letzten FIFO-Lieferziel gemessen. Ohne Queue gilt die aktuelle Position. ETA, Kosten, Nachfragepositionierung und konstantes Trackergewicht bleiben gleich. | `ZUKUNFTSPOSITION_AKTIV = True`, `GEBOTSRADIUS = 8` |
+| `mein_lieferant_radius_gewichtet_erwartung_kapazitaet_leerlauf_tracker_dynamisch.py` | Trackergewicht abhängig vom Alter des letzten öffentlichen Positions-Snapshots: 90 % bis 2 Minuten, linear fallend auf 50 % ab 15 Minuten. Ohne vorherige Beobachtung gilt das niedrige Gewicht; ohne Gegnerinformationen bleibt der Statistik-Fallback. | `DYNAMISCHES_TRACKER_GEWICHT = True`, `TRACKER_GEWICHT_FRISCH = 0.90`, `TRACKER_GEWICHT_ALT = 0.50`, `TRACKER_FRISCH_MINUTEN = 2`, `TRACKER_ALT_MINUTEN = 15` |
+
+Bei deaktiviertem Experiment gilt jeweils die ursprüngliche Hybridregel. Alle übrigen Hybridparameter sind weiterhin als Klassenattribute einstellbar. Das Alter des Snapshots ist eine einfache Näherung für die Verlässlichkeit, keine kalibrierte Fehlerwahrscheinlichkeit. Beide Varianten sind über `scripts/export_lieferant.py` einzeln als eigenständige Kurs-Abgabedatei exportierbar; Ergebnisse und Befehle im [Benchmark-Protokoll](experiments/README.md).
+
 ### Reiner Tracker ohne statistische Preisverteilung
 
 `mein_lieferant_radius_gewichtet_tracker.py` behält Radius 8, Nachfrageprognose 60 Minuten und Distanzgewicht 0.2 bei. Er verwendet ausschließlich den ETA-bereinigten Konkurrenzscore des Trackers, direkte FIFO-Fahrtkosten und die einstellbaren Margengrenzen. Ohne Konkurrenzinformation gilt die Startmarge. Keine Marktpreisverteilung, Zielquote, Stillstandsregel, Zufallsentscheidung oder Winstreak-Preisanpassung. Die Nachfragehistorie und die gegnerspezifisch gelernte Marge bleiben erhalten.

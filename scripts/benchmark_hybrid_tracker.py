@@ -15,6 +15,8 @@ from lieferspiel.lauf import lade_submission
 from lieferspiel.motor import Motor
 
 STRATEGIE = "mein_lieferant_radius_gewichtet_erwartung_kapazitaet_leerlauf_tracker"
+ZUKUNFT = STRATEGIE + "_zukunft"
+DYNAMISCH = STRATEGIE + "_dynamisch"
 REIN = "mein_lieferant_radius_gewichtet_tracker"
 FEST = "mein_lieferant_radius_gewichtet"
 KAPAZITAET = "mein_lieferant_radius_gewichtet_erwartung_kapazitaet"
@@ -32,7 +34,11 @@ def lade(name, anzeige):
 
 def lauf(job):
     gewicht, seed, tage, szenario = job
-    if gewicht == "rein":
+    if gewicht == "zukunft":
+        bot = lade(ZUKUNFT, "Du")
+    elif gewicht == "dynamisch":
+        bot = lade(DYNAMISCH, "Du")
+    elif gewicht == "rein":
         bot = lade(REIN, "Du")
     elif gewicht == "fest":
         bot = lade(FEST, "Du")
@@ -58,13 +64,16 @@ def main():
     parser.add_argument("--rein", action="store_true", help="Reinen Tracker ohne Preisstatistik mitprüfen.")
     parser.add_argument("--fest", action="store_true", help="Gewichteten Radius mit fester Marge mitprüfen.")
     parser.add_argument("--kapazitaet", action="store_true", help="Statistik ohne Stillstandsregel mitprüfen.")
+    parser.add_argument("--zukunft", action="store_true", help="Hybrid mit Zukunftsradius mitprüfen.")
+    parser.add_argument("--dynamisch", action="store_true", help="Hybrid mit dynamischem Trackergewicht mitprüfen.")
     parser.add_argument("--workers", type=int, default=1)
     args = parser.parse_args()
     if args.tage < 1 or args.workers < 1 or any(not 0 <= w <= 1 for w in args.gewichte):
         parser.error("Tage/Workers positiv, Gewichte zwischen 0 und 1.")
     varianten = [*args.gewichte]
     for aktiv, name in ((args.rein, "rein"), (args.fest, "fest"),
-                        (args.kapazitaet, "kapazitaet")):
+                        (args.kapazitaet, "kapazitaet"), (args.zukunft, "zukunft"),
+                        (args.dynamisch, "dynamisch")):
         if aktiv:
             varianten.append(name)
     jobs = list(product(varianten, args.seeds, [args.tage], [args.szenario]))

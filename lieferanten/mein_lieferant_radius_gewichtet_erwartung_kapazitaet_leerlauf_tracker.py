@@ -42,11 +42,15 @@ class MeinLieferant(StatistikLeerlauf):
         self.konkurrenz.warteposition(lage)
         return super().warteposition(lage)
 
+    def tracker_gewicht(self, lage):
+        """Konstantes Gewicht der Referenz; Varianten können es überschreiben."""
+        return self.TRACKER_GEWICHT
+
     def preis_fuer(self, auftrag, lage):
         statistischer_preis = super().preis_fuer(auftrag, lage)
         if statistischer_preis is None:
             return None  # unveränderter Gebotsradius
-        gewicht = self.TRACKER_GEWICHT
+        gewicht = self.tracker_gewicht(lage)
         if not isfinite(gewicht) or not 0 <= gewicht <= 1:
             raise ValueError("TRACKER_GEWICHT muss zwischen 0 und 1 liegen.")
         if gewicht == 0:

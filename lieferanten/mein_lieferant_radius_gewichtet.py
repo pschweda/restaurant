@@ -35,10 +35,14 @@ class MeinLieferant(Lieferant):
         self.winstreak = 0
         self.losestreak = 0
 
+    def abholposition(self, lage):
+        """Bezugspunkt des Gebotsradius; Standard bleibt die aktuelle Position."""
+        return lage.position
+
     def preis_fuer(self, auftrag, lage):
         """Biete nur, wenn das Restaurant im vorgegebenen Radius liegt."""
         # Aktuelle Position und Restaurant liegen jeweils als (x, y) vor.
-        x_lieferant, y_lieferant = lage.position
+        x_lieferant, y_lieferant = self.abholposition(lage)
         x_restaurant, y_restaurant = auftrag.restaurant
 
         # Manhattan-Distanz: horizontale und vertikale Zellabstände addieren.
