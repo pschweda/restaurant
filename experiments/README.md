@@ -74,3 +74,30 @@ Standard-JSON enthält die erste Ergebnisreihe, die Tagesgewinne der Einreichung
 | | | | | | | | | | | |
 
 Neben der Tabelle festhalten: Parameter, Hypothese, Ergebnisse pro Seed und aggregiert, Vergleich zur Referenz, beobachtete Trade-offs, Entscheidung (übernehmen/verwerfen/erneut testen) und nächste Änderung. Holdout-Ergebnisse separat kennzeichnen. Keine angeblichen Messwerte ergänzen, bevor die jeweilige Simulation tatsächlich gelaufen ist.
+
+
+## Hybrid aus Statistik und Tracker (27.12.2026)
+
+Ein Lieferant, fünf konfigurierbare Tracker-Gewichte. Statistische Kapazitäts-/Stillstandsregel, gewichtete Warteposition und Radius bleiben unverändert (10,5–30 %, 20 Minuten Restarbeit, 2 Minuten Stillstand). Tracker-Richtpreis = kleinster geschätzter Konkurrenzscore minus eigene ETA-Komponente und 0,10 € Puffer; Tracker-Komponente auf 1,50–5,00 € Marge begrenzt. Kein zufälliges Aussetzen und kein zusätzlicher Tracker-Auslastungsaufschlag. 0 % entspricht der statistischen Referenz; 100 % bedeutet Tracker-Preis mit unveränderter statistischer Positionierung und Radius, nicht den ursprünglichen Tracker.
+
+**Gepaarter Entwicklungsbenchmark:** Standard-Übungsmarkt, vier Teilnehmer pro Lauf, frischer Lernzustand. Zwei feste Gegnerfelder: drei Kurs-Bots (`kurs`) bzw. gewichteter Radius, gewichteter Winstreak und statistischer Kapazitäts-/Stillstandslieferant (`stark`). Keine gleichzeitige Konkurrenz mehrerer Gewichtsvarianten. Alle Werte mittlerer kumulierter Gewinn in Euro.
+
+| Tracker-Gewicht | 20 Tage Kurs, Seeds 1–5 | 20 Tage Stark, Seeds 1–5 | 100 Tage Kurs, Seeds 101–103 | 100 Tage Stark, Seeds 101–103 |
+|---:|---:|---:|---:|---:|
+| 0 % | 1.715,61 | 688,52 | 9.191,29 | 3.305,52 |
+| 25 % | 1.830,30 | 832,32 | 9.705,12 | 4.059,38 |
+| 50 % | 1.944,04 | 901,09 | 9.997,89 | 4.385,13 |
+| 75 % | 1.906,32 | 1.067,82 | 10.145,21 | 5.449,44 |
+| 100 % | 1.879,21 | 1.128,99 | 9.752,57 | 5.937,43 |
+
+100 % gewinnt im starken Feld 5/5 Kurzläufe und 3/3 Langläufe. 75 % gewinnt alle Kurs-Langläufe; alle Kurs-Gewichte gewinnen dort 3/3. 75 % als Hybrid-Standard (erhält statistischen Anteil und beste Kurs-Langlaufleistung); 100 % ist die stärkste getestete Einstellung im starken Gegnerfeld. Nicht als allgemeines Optimum ausweisen: gleiche Übungsstadt, kleine Seed-Stichprobe, keine unbekannten Märkte oder Wettbewerber; die langen Seeds wurden zur Auswahl mit betrachtet und sind daher kein finaler Holdout.
+
+Reproduktion ab Repository-Wurzel:
+
+```bash
+python scripts/benchmark_hybrid_tracker.py --tage 20 --seeds 1 2 3 4 5 --szenario kurs
+python scripts/benchmark_hybrid_tracker.py --tage 20 --seeds 1 2 3 4 5 --szenario stark
+python scripts/benchmark_hybrid_tracker.py --tage 100 --seeds 101 102 103 --szenario kurs
+python scripts/benchmark_hybrid_tracker.py --tage 100 --seeds 101 102 103 --szenario stark
+```
+Mit `--gewichte 0.5 0.75 1` ist die Gewichtsauswahl frei einstellbar, mit `--workers 4` optional parallel.

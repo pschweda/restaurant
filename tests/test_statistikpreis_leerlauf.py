@@ -13,6 +13,11 @@ from mein_lieferant_radius_gewichtet_erwartung_kapazitaet_leerlauf import MeinLi
 class LeerlaufTests(unittest.TestCase):
     def setUp(self):
         self.bot = MeinLieferant()
+        # Kurvenform unabhängig von der experimentellen Produktionskonfiguration prüfen.
+        self.bot.LEERLAUF_MINUTEN = 5
+        self.bot.ZIELQUOTEN_AUSGELASTET = .105
+        self.bot.ZIELQUOTEN_FREI = .30
+        self.bot.AUSLASTUNG_MINUTEN = 20
         self.lage = Lage(1, 100, (10, 10), False, [], {}, 0, 0)
         self.auftrag = Auftrag(123, 100, (10, 10), (12, 10), eta=2)
         for i in range(10):
