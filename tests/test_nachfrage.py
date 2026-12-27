@@ -72,8 +72,9 @@ class NachfrageTests(unittest.TestCase):
                     # Standard-Loader ohne lokale Importfreigabe (wie bei Sandbox).
                     subprocess.run([sys.executable, "-c",
                                     "import sys; from lieferspiel.lauf import lade_submission; "
-                                    "l = lade_submission(sys.argv[1], 'Du'); "
-                                    "assert l.restaurant_counts == {}",
+                                    "l = lade_submission(sys.argv[1], 'Du'); " +
+                                    ("assert l.tracker == {}" if quelle.name == "mein_lieferant_tracker.py"
+                                     else "assert l.restaurant_counts == {}"),
                                     str(ziel)], cwd=ROOT / "uebungspaket", check=True,
                                    capture_output=True)
 

@@ -7,6 +7,8 @@ IMPORTZEILE = "from _nachfrage import NachfrageHistorie"
 STANDORT_IMPORT = "from _standortoptimierung import optimale_warteposition"
 STATISTIK_IMPORT = "from _statistikpreis import StatistikPreisLieferant"
 GEWICHTET_IMPORT = "from mein_lieferant_radius_gewichtet import MeinLieferant as GewichteterRadius"
+LEERLAUF_IMPORT = "from mein_lieferant_radius_gewichtet_erwartung_kapazitaet_leerlauf import MeinLieferant as StatistikLeerlauf"
+TRACKER_IMPORT = "from mein_lieferant_tracker import MeinLieferant as Tracker"
 
 
 def exportiere(quelle, ziel):
@@ -23,6 +25,9 @@ def exportiere(quelle, ziel):
     # Die bekannten gemeinsamen Importe durch den jeweiligen Quellcode ersetzen.
     # Die exportierte Strategie selbst benötigt keinen Dateizugriff.
     for importzeile, dateiname, suffix in (
+        (LEERLAUF_IMPORT, "mein_lieferant_radius_gewichtet_erwartung_kapazitaet_leerlauf.py",
+         "\nStatistikLeerlauf = MeinLieferant"),
+        (TRACKER_IMPORT, "mein_lieferant_tracker.py", "\nTracker = MeinLieferant"),
         (STATISTIK_IMPORT, "_statistikpreis.py", ""),
         (GEWICHTET_IMPORT, "mein_lieferant_radius_gewichtet.py",
          "\nGewichteterRadius = MeinLieferant"),

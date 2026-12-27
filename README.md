@@ -107,7 +107,7 @@ Die historische Anpassung erhöht die Zahl gewonnener Aufträge, senkt jedoch in
 
 ### Statistische Preisexperimente
 
-Alle vier verwenden dieselbe gewichtete Warteposition (Radius 8, Prognose 60 Minuten, Distanzgewicht 0.2) und dieselbe Marktpreisstatistik in `_statistikpreis.py`. Sie lernen je Lieferdistanzgruppe (1–2, 3–4, 5–6, 7–8 Zellen) den Mittelwert und die Stichprobenvarianz fremder Zuschlagspreise über alle Tage, auch bei Nichtgeboten. Eigene Zuschläge und Verfälle bleiben ausgeschlossen. Bei weniger als zehn Beobachtungen je Gruppe gilt die ursprüngliche ETA-basierte Preisformel; die direkten zusätzlichen FIFO-Fahrkosten sind die Preisuntergrenze.
+Alle fünf verwenden dieselbe gewichtete Warteposition (Radius 8, Prognose 60 Minuten, Distanzgewicht 0.2) und dieselbe Marktpreisstatistik in `_statistikpreis.py`. Sie lernen je Lieferdistanzgruppe (1–2, 3–4, 5–6, 7–8 Zellen) den Mittelwert und die Stichprobenvarianz fremder Zuschlagspreise über alle Tage, auch bei Nichtgeboten. Eigene Zuschläge und Verfälle bleiben ausgeschlossen. Bei weniger als zehn Beobachtungen je Gruppe gilt für die statistische Preiskomponente die ursprüngliche ETA-basierte Preisformel; die direkten zusätzlichen FIFO-Fahrkosten sind die Preisuntergrenze.
 
 | Datei | Gebotsregel |
 | --- | --- |
@@ -115,8 +115,9 @@ Alle vier verwenden dieselbe gewichtete Warteposition (Radius 8, Prognose 60 Min
 | `mein_lieferant_radius_gewichtet_erwartung_abschlag.py` | Erwartungswert abzüglich konfigurierbarer 10 % |
 | `mein_lieferant_radius_gewichtet_erwartung_kapazitaet.py` | Normalverteilungsquantil: konfigurierbare Zielquote sinkt linear mit der Restarbeit; per `KAPAZITAET_ANPASSEN = False` deaktivierbar |
 | `mein_lieferant_radius_gewichtet_erwartung_kapazitaet_leerlauf.py` | Zielquote bleibt bei 10,5 % ab 20 Minuten Restarbeit, steigt linear auf 26,1 % bei null Restarbeit und weiter bis 30 % nach 5 Minuten Stillstand am Warteort. Vier Parameter frei einstellbar. Wartefahrten zählen nicht als Stillstand. |
+| `mein_lieferant_radius_gewichtet_erwartung_kapazitaet_leerlauf_tracker.py` | Mischt den statistischen Preis mit dem ETA-bereinigten Konkurrenzpreis des Trackers. `TRACKER_GEWICHT` von 0 bis 1, Tracker-Lernrate, Startmarge, Margengrenzen und Preisabstand einstellbar. Kein Zufallsfilter und keine zusätzliche Tracker-Wartefahrt. |
 
-Die Verteilung fremder Zuschlagspreise ist nur eine Näherung für die eigene Zuschlagschance: gegnerische ETA, verlorene Gebote und Zahlungsbereitschaft bleiben unbekannt. Die Zielquoten sind keine garantierten oder kalibrierten Gewinnwahrscheinlichkeiten. Bei Varianz null wird der Erwartungswert verwendet. Es gibt keine Winstreak-Margenanpassung und kein hartes Auftragslimit. Alle vier Varianten sind einzeln exportierbar mit `scripts/export_lieferant.py`.
+Die Verteilung fremder Zuschlagspreise ist nur eine Näherung für die eigene Zuschlagschance: gegnerische ETA, verlorene Gebote und Zahlungsbereitschaft bleiben unbekannt. Die Zielquoten sind keine garantierten oder kalibrierten Gewinnwahrscheinlichkeiten. Bei Varianz null wird der Erwartungswert verwendet. Es gibt keine Winstreak-Margenanpassung und kein hartes Auftragslimit. Alle fünf Varianten sind einzeln exportierbar mit `scripts/export_lieferant.py`.
 
 ## Kapazitätslimit für gewichtete Radiusstrategien
 

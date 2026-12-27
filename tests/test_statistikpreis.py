@@ -86,7 +86,8 @@ class StatistikPreisTests(unittest.TestCase):
 
     def test_einzeldatei_export(self):
         with tempfile.TemporaryDirectory() as tmp:
-            for v in (*VARIANTEN, "erwartung_kapazitaet_leerlauf"):
+            for v in (*VARIANTEN, "erwartung_kapazitaet_leerlauf",
+                      "erwartung_kapazitaet_leerlauf_tracker"):
                 path = Path(tmp) / (v + ".py")
                 source = FOLDER / f"mein_lieferant_radius_gewichtet_{v}.py"
                 subprocess.run([sys.executable, str(ROOT / "scripts/export_lieferant.py"),
