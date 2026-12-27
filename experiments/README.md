@@ -123,3 +123,45 @@ Alle Varianten gewannen 3/3 Kursläufe. Gewinne pro Seed (104/105/106): reiner T
 python scripts/benchmark_hybrid_tracker.py --tage 30 --seeds 104 105 106 --gewichte 0 0.75 1 --rein --fest --kapazitaet --szenario kurs
 python scripts/benchmark_hybrid_tracker.py --tage 30 --seeds 104 105 106 --gewichte 0 0.75 1 --rein --fest --kapazitaet --szenario stark
 ```
+
+## Zwei unabhängige Hybrid-Ablationen: Zukunftsradius und dynamisches Trackergewicht (27.12.2026)
+
+Referenz ist der Hybrid mit 75 % Tracker-Gewicht. Je Variante wird ausschließlich eine Regel verändert; alle übrigen Parameter und Lernmechanismen bleiben identisch.
+
+- Zukunftsradius: `ZUKUNFTSPOSITION_AKTIV = True`, Radius 8; letzter FIFO-Zielort bei nichtleerer Queue, sonst aktuelle Position. Keine Preis- oder ETA-Änderung für dasselbe Gebot.
+- Dynamisches Trackergewicht: `DYNAMISCHES_TRACKER_GEWICHT = True`, 90 % bis 2 Minuten seit letzter beobachteter Vergabe (frisch), linear auf 50 % ab 15 Minuten (alt). Ohne bekannte letzte Beobachtung: 50 %; ohne Gegnerinformationen greift weiterhin der Statistik-Fallback. Das Snapshot-Alter ist ein heuristischer Verlässlichkeitsindikator. Es misst keine tatsächliche Prognosegüte und berücksichtigt keine individuellen Unterschiede zwischen Gegnern.
+- Beide Experimente sind per Schalter deaktivierbar und behalten dann die Referenzregel. Alle Parameter einschließlich der geerbten Hybridparameter sind einstellbar.
+
+Gepaarter Test: vier Teilnehmer, jeweils ein Kandidat gegen dieselben drei Gegner wie in den vorigen Benchmarks; gleiche Nachfrage-Seeds und frische Instanzen. 30 Tage mit fünf neuen Seeds (301–305) und 100 Tage mit drei weiteren Seeds (401–403), beide Gegnerfelder. 48 Simulationen insgesamt. Mittlerer kumulierter Gewinn in Euro:
+
+| Variante | Kurs 30 Tage | Stark 30 Tage | Kurs 100 Tage | Stark 100 Tage |
+|---|---:|---:|---:|---:|
+| Hybrid konstant 75 % | 2.925,13 | 1.623,19 | 9.963,74 | 5.465,02 |
+| Zukunftsradius | 2.960,35 | 1.635,70 | 10.120,19 | 5.692,05 |
+| Dynamisches Trackergewicht | 2.915,17 | 1.607,82 | 9.825,52 | 5.375,48 |
+
+| Gegnerfeld und Laufzeit | Variante | Gewinn je Seed (in obiger Reihenfolge) | Ø Aufträge | Platz 1 |
+|---|---|---|---:|---:|
+| Kurs 30 | Referenz | 2844,50 / 2881,90 / 2995,48 / 2981,74 / 2922,01 | 806,40 | 5/5 |
+| Kurs 30 | Zukunft | 2848,29 / 2855,01 / 3096,89 / 3000,86 / 3000,68 | 805,40 | 5/5 |
+| Kurs 30 | Dynamisch | 2854,81 / 2904,14 / 2789,15 / 3091,72 / 2936,03 | 808,60 | 5/5 |
+| Stark 30 | Referenz | 1644,08 / 1668,66 / 1554,67 / 1762,57 / 1485,97 | 551,80 | 1/5 |
+| Stark 30 | Zukunft | 1681,65 / 1618,89 / 1605,65 / 1785,97 / 1486,33 | 548,40 | 1/5 |
+| Stark 30 | Dynamisch | 1635,10 / 1620,59 / 1498,96 / 1669,60 / 1614,85 | 557,40 | 0/5 |
+| Kurs 100 | Referenz | 10039,39 / 9777,31 / 10074,52 | 2756,00 | 3/3 |
+| Kurs 100 | Zukunft | 10028,70 / 10063,46 / 10268,42 | 2735,33 | 3/3 |
+| Kurs 100 | Dynamisch | 9873,84 / 9496,64 / 10106,08 | 2743,67 | 3/3 |
+| Stark 100 | Referenz | 5466,24 / 5601,62 / 5327,20 | 1872,67 | 0/3 |
+| Stark 100 | Zukunft | 5846,45 / 5831,23 / 5398,48 | 1923,67 | 0/3 |
+| Stark 100 | Dynamisch | 5277,47 / 5574,92 / 5274,05 | 1865,67 | 0/3 |
+
+Zukunftsradius in allen vier Gruppen mit höchstem Durchschnittsgewinn, gegenüber der Referenz in 13/16 gepaarten Läufen besser. Im 100-Tage-Test +1,57 % (Kurs) bzw. +4,15 % (stark). Dynamik mit den gewählten Altersgrenzen und Gewichten liegt in allen vier Gruppen knapp hinter der Referenz. Die Dynamik wurde nicht parameteroptimiert; daraus lässt sich kein genereller Nachteil dynamischer Gewichtung ableiten. Zukunftsradius bevorzugter nächster Kandidat, bisherige Referenz und dynamische Variante unverändert getrennt erhalten. Kein Nachweis eines optimalen Parametersatzes bzw. eines Sieges im echten Turnier; insbesondere gewinnen im starken 100-Tage-Feld alle drei Varianten 0/3. Kleine Stichprobe, keine Konfidenzintervalle.
+
+Reproduktion (jeweils ab Repository-Wurzel):
+
+```bash
+python scripts/benchmark_hybrid_tracker.py --tage 30 --seeds 301 302 303 304 305 --gewichte 0.75 --zukunft --dynamisch --szenario kurs
+python scripts/benchmark_hybrid_tracker.py --tage 30 --seeds 301 302 303 304 305 --gewichte 0.75 --zukunft --dynamisch --szenario stark
+python scripts/benchmark_hybrid_tracker.py --tage 100 --seeds 401 402 403 --gewichte 0.75 --zukunft --dynamisch --szenario kurs
+python scripts/benchmark_hybrid_tracker.py --tage 100 --seeds 401 402 403 --gewichte 0.75 --zukunft --dynamisch --szenario stark
+```
