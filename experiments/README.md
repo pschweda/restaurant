@@ -165,3 +165,36 @@ python scripts/benchmark_hybrid_tracker.py --tage 30 --seeds 301 302 303 304 305
 python scripts/benchmark_hybrid_tracker.py --tage 100 --seeds 401 402 403 --gewichte 0.75 --zukunft --dynamisch --szenario kurs
 python scripts/benchmark_hybrid_tracker.py --tage 100 --seeds 401 402 403 --gewichte 0.75 --zukunft --dynamisch --szenario stark
 ```
+
+## Reiner Tracker mit FIFO-Zukunftsradius (30.12.2026)
+
+Ein weiterer, unabhängiger Lieferant: `mein_lieferant_radius_gewichtet_tracker_zukunft.py`. Er erbt den reinen Tracker und ändert ausschließlich den Bezugspunkt des Gebotsradius: letztes Lieferziel bei Queue, sonst aktuelle Position. `ZUKUNFTSPOSITION_AKTIV = False` deaktiviert die Änderung. Alle Standardparameter (Radius 8, Prognose 60 Minuten, Distanzgewicht 0.2, Startmarge 3 €, Lernrate 0.20, Tracker-Margen 1.50–5 €, Preisabstand 0.10 €, gemeinsame Mindestmarge 0 €) bleiben identisch und einstellbar. Keine zusätzliche Preisregel und kein Parameter-Tuning.
+
+**Gepaarter Test:** vier Kandidaten jeweils einzeln gegen dieselben drei Gegner wie zuvor, gleiche Nachfrage-Seeds und frische Instanzen. 30 Tage mit fünf Seeds 601–605, 100 Tage mit drei weiteren Seeds 701–703. Dazu ein direkter Vierervergleich über 30 Tage mit fünf neuen Seeds 801–805. Insgesamt 69 Simulationen. Mittelwerte kumulierter Gewinne in Euro:
+
+| Variante | Kurs 30 | Stark 30 | Kurs 100 | Stark 100 | Direkt 30 |
+|---|---:|---:|---:|---:|---:|
+| Hybrid (75 % Tracker) | 2.944,30 | 1.543,41 | 10.135,32 | 5.366,52 | 1.171,73 |
+| Hybrid Zukunft | 2.934,60 | 1.546,21 | 10.131,72 | 5.431,10 | 1.262,39 |
+| Reiner Tracker | 2.831,64 | 1.775,53 | 9.735,81 | 5.783,05 | 1.546,03 |
+| Reiner Tracker Zukunft | 2.902,39 | 1.871,33 | 9.912,48 | 5.981,50 | 1.523,94 |
+
+| Szenario | Reiner Tracker: Gewinn je Seed | Reiner Tracker Zukunft: Gewinn je Seed | Ø Aufträge (rein / Zukunft) | Platz 1 (rein / Zukunft) |
+|---|---|---|---:|---:|
+| Kurs 30 | 2894,92 / 3006,88 / 2828,46 / 2712,92 / 2715,02 | 2929,51 / 3095,57 / 2925,97 / 2812,33 / 2748,57 | 850,80 / 844,60 | 5/5 / 5/5 |
+| Stark 30 | 1773,98 / 1979,20 / 1662,79 / 1867,73 / 1593,96 | 1912,98 / 2106,46 / 1799,09 / 1869,53 / 1668,58 | 700,40 / 711,20 | 5/5 / 5/5 |
+| Kurs 100 | 9817,95 / 9564,53 / 9824,96 | 9880,88 / 9761,47 / 10095,08 | 2926,33 / 2904,67 | 3/3 / 3/3 |
+| Stark 100 | 5541,77 / 5899,74 / 5907,64 | 5806,25 / 6059,57 / 6078,69 | 2350,33 / 2355,33 | 3/3 / 3/3 |
+| Direkt 30 | 1733,67 / 1645,44 / 1565,17 / 1305,57 / 1480,32 | 1523,33 / 1541,70 / 1563,55 / 1460,43 / 1530,71 | 609,20 / 597,20 | 3/5 / 2/5 |
+
+Ergebnis: In allen 16 gepaarten Einzelvergleichen verbessert der reine Zukunfts-Tracker seinen Gewinn gegenüber dem reinen Tracker (Kurs 30 +2,50 %, stark 30 +5,40 %, Kurs 100 +1,81 %, stark 100 +3,43 %). In beiden starken Einzelvergleichsfeldern liegt er auch vor beiden Hybriden. Im direkten Viererfeld liegt der bisherige reine Tracker dagegen im Mittel +1,45 % vor der Zukunftsvariante und gewinnt 3/5 gegenüber 2/5 Läufen. Das spricht für einen robusten Vorteil der Zukunftsregel gegenüber festen Gegnerfeldern, aber nicht für einen universellen Sieger. Kleine Seed-Stichprobe, nur Übungsstadt und zwei feste Gegnerfelder plus direkter Vergleich; keine offizielle Servervalidierung.
+
+Reproduktion (ab Repository-Wurzel; optional `--workers 4`):
+
+```bash
+python scripts/benchmark_hybrid_tracker.py --tage 30 --seeds 601 602 603 604 605 --gewichte 0.75 --rein --rein-zukunft --zukunft --szenario kurs
+python scripts/benchmark_hybrid_tracker.py --tage 30 --seeds 601 602 603 604 605 --gewichte 0.75 --rein --rein-zukunft --zukunft --szenario stark
+python scripts/benchmark_hybrid_tracker.py --tage 100 --seeds 701 702 703 --gewichte 0.75 --rein --rein-zukunft --zukunft --szenario kurs
+python scripts/benchmark_hybrid_tracker.py --tage 100 --seeds 701 702 703 --gewichte 0.75 --rein --rein-zukunft --zukunft --szenario stark
+python scripts/benchmark_hybrid_tracker.py --tage 30 --seeds 801 802 803 804 805 --szenario direkt
+```

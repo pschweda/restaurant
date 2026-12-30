@@ -142,6 +142,18 @@ Export als einzelne Abgabedatei:
 python scripts/export_lieferant.py lieferanten/mein_lieferant_radius_gewichtet_tracker.py
 ```
 
+### Reiner Tracker mit Zukunftsradius
+
+`mein_lieferant_radius_gewichtet_tracker_zukunft.py` kombiniert den reinen Tracker mit der FIFO-Radiusregel des Zukunfts-Hybrids. Nur die Gebotszulassung ändert sich: Bei einer nichtleeren Queue zählt das letzte Lieferziel als Bezugspunkt, sonst die aktuelle Position. Preis, direkte FIFO-Fahrtkosten, ETA, Nachfrageprognose und Warteposition bleiben unverändert. `ZUKUNFTSPOSITION_AKTIV = False` stellt die ursprüngliche Radiusregel wieder her. Alle geerbten Parameter (Radius, Prognosehorizont, Distanzgewicht, Lernrate, Startmarge, Margengrenzen und Preisabstand) bleiben einstellbar. Es gibt keine statistische Preisverteilung.
+
+Export:
+
+```bash
+python scripts/export_lieferant.py lieferanten/mein_lieferant_radius_gewichtet_tracker_zukunft.py
+```
+
+Der [Benchmark](experiments/README.md) vergleicht beide reinen Tracker und beide Hybrid-Referenzen mit festen Gegnerfeldern sowie direkt gegeneinander.
+
 ## Kapazitätslimit für gewichtete Radiusstrategien
 
 Vier Varianten bilden einen kontrollierten Vergleich von fester/dynamischer Marge und freier/begrenzter Auftragsannahme:

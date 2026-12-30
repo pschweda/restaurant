@@ -34,8 +34,8 @@ class MeinLieferant(GewichteterRadius):
         return super().warteposition(lage)
 
     def preis_fuer(self, auftrag, lage):
-        # Gleicher Radiusfilter von der aktuellen Position wie beim Hybrid.
-        if manhattan(lage.position, auftrag.restaurant) > self.GEBOTSRADIUS:
+        # Standard: aktuelle Position; Varianten können den Bezugspunkt ändern.
+        if manhattan(self.abholposition(lage), auftrag.restaurant) > self.GEBOTSRADIUS:
             return None
         self.gebote.add(auftrag.nr)
 
