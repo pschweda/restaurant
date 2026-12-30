@@ -332,9 +332,7 @@ class KonkurrenzTracker:
             # Getrennte Margenschätzungen für freie und beschäftigte Gegner.
             # Fehlen Daten für den jeweiligen Zustand, den anderen Zustand
             # bzw. den konfigurierten Startwert verwenden.
-            marge = self.margen.get((name, belegt))
-            if marge is None:
-                marge = self.margen.get((name, not belegt), self.STARTMARGE)
+            marge = self.marge_schaetzen(name, belegt, strecke)
 
             # Gegnerisches Gebot und Zeitkosten analog zum Spielscore schätzen.
             preis = max(0.0, SPRIT_JE_ZELLE * strecke + marge)
@@ -343,6 +341,13 @@ class KonkurrenzTracker:
                 bester_wert = wert
 
         return bester_wert  # None, falls keine Gegnerposition bekannt ist
+
+    def marge_schaetzen(self, name, belegt, strecke):
+        """Konstante gegnerspezifische Marge; Distanzvarianten erweitern diese Regel."""
+        marge = self.margen.get((name, belegt))
+        if marge is None:
+            marge = self.margen.get((name, not belegt), self.STARTMARGE)
+        return marge
 
     def auftrag_vergeben(self, auftrag, vergabe, lage):
         """Aktualisiere Touren und lerne fremde Margen aus Zuschlagspreisen."""
@@ -384,6 +389,10 @@ class KonkurrenzTracker:
 
         # Beobachtete Marge = Gewinnerpreis minus geschätzte direkte Fahrtkosten.
         beobachtet = vergabe.preis - SPRIT_JE_ZELLE * strecke
+        self.fremdmarge_beobachten(name, beschaeftigt, strecke, beobachtet)
+
+    def fremdmarge_beobachten(self, name, beschaeftigt, strecke, beobachtet):
+        """Bisherige Margenglättung; Distanzvarianten lernen zusätzlich die Strecke."""
         schluessel = (name, beschaeftigt)
 
         # Exponentielle Glättung. Die erste Beobachtung wird direkt übernommen,
