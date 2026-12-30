@@ -1,15 +1,9 @@
-"""Eigenständige, kommentierte Abgabeversion des reinen Zukunfts-Trackers.
-
+"""
 Strategie:
 1. Aus allen beobachteten Bestellungen eine stündliche Nachfrage schätzen.
 2. Im Leerlauf zu einer günstigen Warteposition fahren.
 3. Nur für Restaurants im Radius des zukünftigen FIFO-Startorts bieten.
 4. Preis anhand der geschätzten Konkurrenzpreise und Lieferzeiten setzen.
-
-Keine eigenen Modulimporte, keine Zusatzpakete, kein Dateizugriff und keine
-Zufallsentscheidung. Nur Python-Standardbibliothek und das offizielle
-Kursmodul lieferspiel. Die Preis- und Standortregeln entsprechen der
-bisherigen Variante mein_lieferant_radius_gewichtet_tracker_zukunft.py.
 """
 
 from math import ceil
