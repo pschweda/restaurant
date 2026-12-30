@@ -154,6 +154,12 @@ python scripts/export_lieferant.py lieferanten/mein_lieferant_radius_gewichtet_t
 
 Der [Benchmark](experiments/README.md) vergleicht beide reinen Tracker und beide Hybrid-Referenzen mit festen Gegnerfeldern sowie direkt gegeneinander.
 
+### Eigenständige, kommentierte Abgabedatei des reinen Zukunfts-Trackers
+
+`mein_lieferant_radius_gewichtet_tracker_zukunft_standalone.py` enthält dieselbe Strategie vollständig in einer einzigen Datei, mit ausführlichen deutschen Kommentaren und sämtlichen Strategieparametern am Anfang der Klasse `MeinLieferant`. Die Abschnitte gliedern sich in (1) Gebots-/Callback-Logik, (2) Nachfragehistorie, (3) Standortoptimierung und (4) Konkurrenztracker. Nicht verwendete Preis-, Zufalls- und Auslastungsfunktionen des ursprünglichen Trackers sind nicht enthalten; die Diagnosezähler bleiben erhalten.
+
+Die Datei benötigt keine anderen Lieferanten oder lokalen Hilfsmodule, keine Zusatzpakete und keinen Export. Nur das offizielle `lieferspiel`-Paket und Python-Standardbibliothek werden importiert. Für die Abgabe die Datei direkt verwenden (bei Bedarf in `mein_lieferant.py` umbenennen). Der ursprüngliche modulare Lieferant bleibt zum Weiterentwickeln unverändert erhalten. Der Standard-Loader ohne lokale Importfreigabe und die Ergebnisgleichheit sind automatisiert geprüft. Vergleiche siehe [Benchmark-Protokoll](experiments/README.md).
+
 ## Kapazitätslimit für gewichtete Radiusstrategien
 
 Vier Varianten bilden einen kontrollierten Vergleich von fester/dynamischer Marge und freier/begrenzter Auftragsannahme:

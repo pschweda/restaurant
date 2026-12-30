@@ -198,3 +198,24 @@ python scripts/benchmark_hybrid_tracker.py --tage 100 --seeds 701 702 703 --gewi
 python scripts/benchmark_hybrid_tracker.py --tage 100 --seeds 701 702 703 --gewichte 0.75 --rein --rein-zukunft --zukunft --szenario stark
 python scripts/benchmark_hybrid_tracker.py --tage 30 --seeds 801 802 803 804 805 --szenario direkt
 ```
+
+## Eigenständige, kommentierte Abgabeversion des reinen Zukunfts-Trackers
+
+`mein_lieferant_radius_gewichtet_tracker_zukunft_standalone.py` ist eine strukturelle Konsolidierung ohne strategische Änderungen: dieselben Standardparameter, Nachfrage- und Radiusregeln, Tracker-Schätzung und Preisberechnung. Keine lokalen Importe; die beiden verwendeten Hilfsklassen und die Standortoptimierung sind in der Datei enthalten. Unbenutzte Zufalls- und Auslastungslogik ist entfernt. Der alternative Anzeigename trennt die Varianten im lokalen Mehrlieferanten-Test.
+
+Äquivalenzprüfung: gleicher Anzeigename, frische Instanzen, identische Gegnerfelder und Seeds. Jeweils vollständige Gleichheit der Motorergebnisse einschließlich Tagesgewinnen und Replays am ersten und letzten Tag geprüft. 24 Simulationen (12 Paare):
+
+| Gegnerfeld | Tage | Seeds | Gewinn je Seed (beide Versionen identisch) |
+|---|---:|---|---|
+| Kurs | 30 | 911–913 | 2716,40 / 3084,95 / 2908,47 |
+| Stark | 30 | 911–913 | 1785,55 / 1881,50 / 1760,62 |
+| Kurs | 100 | 921–923 | 9483,03 / 9929,83 / 9955,21 |
+| Stark | 100 | 921–923 | 5962,88 / 6281,32 / 6106,01 |
+
+Alle 12 Paare waren exakt gleich. Zusätzlich automatisierte Tests mit veränderten Parametern, deaktiviertem Zukunftsradius, vollständigem Vergleich von Motorresultaten und Lernzuständen sowie isoliertem Laden einer Dateikopie mittels offiziellem Loader ohne lokale Importfreigabe. Alle 68 lokalen Unit-/Integrationstests bestanden. Keine reale Servervalidierung.
+
+Automatisierte Prüfung ab Repository-Wurzel:
+
+```bash
+python -m unittest discover -s tests -p test_tracker_zukunft_standalone.py -v
+```
