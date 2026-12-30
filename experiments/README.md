@@ -255,3 +255,58 @@ python scripts/benchmark_distanztracker.py --tage 100 --seeds 1201 1202 1203 --s
 python scripts/benchmark_distanztracker.py --tage 100 --seeds 1201 1202 1203 --szenario stark
 python scripts/benchmark_distanztracker.py --tage 30 --seeds 1301 1302 1303 1304 1305 --szenario direkt
 ```
+
+## Parametersuche der beiden Distanzmodelle (30.12.2026)
+
+Reproduzierbare Gittersuche, gefolgt von separater Validierung. Die Strategieparameter der Lieferanten bleiben unverändert; die jeweiligen Klassenattribute werden vor Instanziierung ausschließlich im Benchmark gesetzt.
+
+- Marktmodell: Mindestbeobachtungen 10/30/50 × symmetrische Steigungsgrenze ±0,05/0,10/0,20 €/Zelle (9 Kombinationen; Pooling ist inaktiv).
+- Individualmodell: derselbe Suchraum × Pooling-K 20/100/200 (27 Kombinationen).
+- Zusätzlich unveränderter Zukunfts-Tracker und beide bisherigen Standardkonfigurationen (20 Beobachtungen, ±0,30 €/Zelle, K=50).
+- Alle anderen Parameter, insbesondere Mindestdistanzvarianz 4 Zellen², identisch. 39 Konfigurationen × zwei feste Gegnerfelder × drei neue Seeds 1401–1403 × 30 Tage = 234 Simulationen.
+- Primärer Suchscore: arithmetisches Mittel der sechs relativen, gepaarten Gewinndifferenzen zur Referenz (je Seed und Feld gleich gewichtet). Pro Modell genau den höchsten Suchscore auswählen; keine Nachoptimierung mit Validierungsdaten.
+- Unabhängige Validierung: Referenz, beide Standards und beide gewählte Konfigurationen auf fünf neuen Seeds 1501–1505, zwei Felder, 100 Tage = 50 Simulationen. Anschließend direkter Vierervergleich der Referenz, der beiden gewählten Konfigurationen und SchlauBot über 30 Tage, Seeds 1601–1605 = fünf Simulationen.
+- **289 Simulationen insgesamt.** Alle Einzelwerte in [distanztracker_parameter_20261230.csv](distanztracker_parameter_20261230.csv) (304 Ergebniszeilen, da direkter Lauf vier Zeilen liefert).
+
+### Suchphase (30 Tage)
+
+| Kandidat | Min. Beobachtungen | Steigungsgrenze | K | Kurs Gewinn (€) | Stark Gewinn (€) | Suchscore |
+|---|---:|---:|---:|---:|---:|---:|
+| Referenz | – | – | – | 2.965,70 | 1.742,84 | 0,00 % |
+| Markt Standard | 20 | ±0,30 | – | 3.007,23 | 1.752,22 | +1,10 % |
+| Markt gewählt | 10 | ±0,05 | – | 2.978,81 | 1.802,65 | +2,07 % |
+| Individual Standard | 20 | ±0,30 | 50 | 3.004,99 | 1.788,83 | +2,12 % |
+| Individual gewählt | 30 | ±0,20 | 100 | 3.071,49 | 1.786,68 | +3,11 % |
+
+Alle 38 Distanzkonfigurationen erzielten in diesem kleinen Suchsatz einen positiven mittleren relativen Score, aber nur 7/10 Markt- und 18/28 Individualkonfigurationen in beiden Feldern einen positiven Feldscore. Das ist keine unabhängige Evidenz für jede Konfiguration. Die Stufen ±0,10 und ±0,20 beim gewählten Individualmodell lagen in der Suche praktisch gleichauf; ausgewählt wurde der minimale rechnerische Vorsprung von ±0,20, keine Aussage zum allgemeinen Optimum.
+
+### Unabhängige Validierung (100 Tage)
+
+Mittelwerte der Gewinne; Prozentangaben sind mittlere gepaarte relative Abweichungen zur Referenz (nicht Verhältnis der Gesamtmittelwerte).
+
+| Variante | Kurs Gewinn (€) | Kurs relativ | Stark Gewinn (€) | Stark relativ | Besser als Referenz | Score beide Felder |
+|---|---:|---:|---:|---:|---:|---:|
+| Referenz | 9.890,48 | 0,00 % | 5.998,27 | 0,00 % | – | 0,00 % |
+| Markt Standard | 9.999,47 | +1,10 % | 6.037,99 | +0,66 % | 8/10 | +0,88 % |
+| Markt gewählt | 9.997,08 | +1,08 % | 6.022,32 | +0,40 % | 7/10 | +0,74 % |
+| Individual Standard | 9.951,11 | +0,64 % | 6.019,38 | +0,37 % | 5/10 | +0,50 % |
+| Individual gewählt | 9.948,17 | +0,59 % | 6.049,57 | +0,86 % | 10/10 | +0,72 % |
+
+Beide Suchgewinner übertreffen die Referenz im mittleren isolierten Gewinn in beiden Validierungsfeldern. Das gewählte Individualmodell gewinnt 10/10 gepaarte Vergleiche und erreicht gegen starke feste Gegner den höchsten Durchschnittsgewinn. Dennoch schrumpft der Suchvorsprung deutlich, und das unveränderte Marktmodell hat den höchsten mittleren relativen Validierungsscore. Die Marktoptimierung verbessert nicht den bestehenden Markt-Standard. Alle fünf Varianten belegen in allen isolierten Validierungsläufen Platz 1.
+
+### Direkter Wettbewerb (30 Tage)
+
+| Variante | Gewinn pro Seed (1601–1605) | Ø Gewinn (€) | Relativ zur Referenz (Verhältnis Mittelwerte) |
+|---|---|---:|---:|
+| Referenz | 1755,10 / 1566,23 / 1625,76 / 1762,86 / 1439,98 | 1.629,99 | 0,00 % |
+| Markt gewählt | 1466,67 / 1445,47 / 1395,82 / 1495,58 / 1513,85 | 1.463,48 | −10,22 % |
+| Individual gewählt | 1412,85 / 1460,67 / 1302,16 / 1360,83 / 1502,03 | 1.407,71 | −13,64 % |
+| SchlauBot | 2544,65 / 2320,40 / 2483,15 / 2236,75 / 2392,80 | 2.395,55 | – |
+
+Beide optimierten Modelle liegen in je vier von fünf direkten Läufen unter der Referenz; SchlauBot belegt alle fünf ersten Plätze. Die kleinen positiven isolierten Ergebnisse rechtfertigen deshalb keine Umstellung der bisherigen Gewinnerstrategie. Keine Default-Änderung. Mögliche Erklärungen sind Selektionsbias bei beobachteten Gewinnerpreisen und strategische Interaktion zwischen den drei ähnlichen Trackern. Die Ursachen sind nicht separat nachgewiesen. Keine Aussage über die unbekannte Serverumgebung, keine Konfidenzintervalle, kleine Stichprobe. 74 bestehende lokale Tests bestanden.
+
+Reproduktion (ab Repository-Wurzel; vollständiges JSON inklusive Such- und Validierungsranking):
+
+```bash
+python scripts/benchmark_distanztracker_parameter.py --workers 4 --out artifacts/distanztracker_parameter.json
+```
