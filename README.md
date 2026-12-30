@@ -160,6 +160,14 @@ Der [Benchmark](experiments/README.md) vergleicht beide reinen Tracker und beide
 
 Die Datei benötigt keine anderen Lieferanten oder lokalen Hilfsmodule, keine Zusatzpakete und keinen Export. Nur das offizielle `lieferspiel`-Paket und Python-Standardbibliothek werden importiert. Für die Abgabe die Datei direkt verwenden (bei Bedarf in `mein_lieferant.py` umbenennen). Der ursprüngliche modulare Lieferant bleibt zum Weiterentwickeln unverändert erhalten. Der Standard-Loader ohne lokale Importfreigabe und die Ergebnisgleichheit sind automatisiert geprüft. Vergleiche siehe [Benchmark-Protokoll](experiments/README.md).
 
+### Distanzabhängige Tracker-Margen (Marktmodell / Individualmodell)
+
+Zwei getrennte Varianten des reinen Zukunfts-Trackers: `mein_lieferant_radius_gewichtet_tracker_zukunft_markt.py` und `mein_lieferant_radius_gewichtet_tracker_zukunft_individual.py`. Beide lassen Standort, Zukunftsradius, ETA, Spritkosten und eigene Margengrenzen unverändert.
+
+Aus fremden Zuschlägen lernen sie die beobachtete Marge (Preis minus geschätzte FIFO-Zusatzfahrtkosten) und deren lineare Abhängigkeit von der geschätzten Zusatzdistanz. Online-Regression mit zentrierten Momenten je Gegner und Beschäftigungszustand; keine Speicherung einzelner Aufträge. Die Marktsteigung ist die gemeinsame Innerhalb-Gruppen-Steigung (Summe Kovarianz-Zähler / Summe Varianz-Zähler), nicht die Steigung über gemischte Preisniveaus. Im Individualmodell wird die gegnerspezifische Steigung über beide Zustände zum Marktwert geschrumpft: Gewicht `n/(n+POOLING_K)`. Die bisherige EWMA-Marge wird um `Steigung * (Zusatzdistanz - EWMA-Distanzanker)` korrigiert; bei fehlender Fremdmarge, zu wenig Variation oder deaktiviertem Modell gilt die jeweilige bisherige Schätzung bzw. der Markt-Fallback.
+
+Alle Parameter sind in beiden Lieferantendateien einstellbar (bei Konstruktion übernehmen): `DISTANZMODELL_AKTIV`, `INDIVIDUALMODELL`, `DISTANZ_MIN_BEOBACHTUNGEN=20`, `DISTANZ_MIN_VAR=4.0`, `DISTANZ_STEIGUNG_MIN=-0.30`, `DISTANZ_STEIGUNG_MAX=0.30`, `POOLING_K=50.0` sowie alle bisherigen Standort- und Preisparameter. Kein zusätzliches Quantil und keine statistische Risikoadjustierung. Der Abgabe-Export bindet beide Varianten mit dem gemeinsamen Distanzmodul und der eigenständigen Zukunfts-Tracker-Basis in eine Python-Datei ein. Ergebnisse im [Benchmark-Protokoll](experiments/README.md).
+
 ## Kapazitätslimit für gewichtete Radiusstrategien
 
 Vier Varianten bilden einen kontrollierten Vergleich von fester/dynamischer Marge und freier/begrenzter Auftragsannahme:

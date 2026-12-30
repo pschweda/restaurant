@@ -219,3 +219,39 @@ Automatisierte Prüfung ab Repository-Wurzel:
 ```bash
 python -m unittest discover -s tests -p test_tracker_zukunft_standalone.py -v
 ```
+
+## Markt- und Individualmodell für distanzabhängige Konkurrenzmargen (30.12.2026)
+
+Zwei unabhängige Varianten des reinen Zukunfts-Trackers (Zukunftsradius, Positionierung, ETA-Score, eigene Preisgrenzen und Parameter unverändert). Nur die Schätzung der gegnerischen Marge ändert sich:
+
+- Marktmodell: gemeinsame Steigung der beobachteten Margen auf die geschätzte FIFO-Zusatzdistanz, aus zentrierten Online-Momenten innerhalb jedes Gegner-/Beschäftigungszustands. Unterschiedliche Preisniveaus fließen nicht als Distanzwirkung ein.
+- Individualmodell: gegnerspezifische Steigung aus beiden Beschäftigungsgruppen, bei ausreichend Beobachtungen und Distanzstreuung zum Marktwert geschrumpft (`n/(n+50)`). Ohne verlässliche Individualsteigung gilt das Marktmodell; ohne verlässliche Marktsteigung gilt null.
+- Beide: bisherige gegnerspezifische EWMA-Marge + Steigung * (aktuelle Zusatzdistanz minus gleich geglätteter Distanzanker). Startwerte bei unbekannten Gegnern unverändert. Mindestzahl 20, Mindestvarianz 4 Zellen², Steigungsgrenzen −0,30/+0,30 €/Zelle, alle Parameter einstellbar. Eigene Zuschläge und Verfälle bleiben ausgeschlossen. Die Regression verwendet nur gewonnene Fremdgebote und geschätzte Distanzen; keine Schätzung vollständiger Preisstrategien oder tatsächlicher Zuschlagswahrscheinlichkeiten.
+
+**48 gepaarte Simulationen** mit denselben drei festen Gegnern pro Szenario wie zuvor: 30 Tage mit fünf Seeds 1101–1105 und 100 Tage mit drei weiteren Seeds 1201–1203, plus **fünf direkte Vergleiche** mit den drei Kandidaten und SchlauBot (30 Tage, Seeds 1301–1305). Frische Lernzustände; keine Parameteroptimierung. Mittlere kumulierte Gewinne in Euro:
+
+| Variante | Kurs 30 | Stark 30 | Kurs 100 | Stark 100 | Direkt 30 |
+|---|---:|---:|---:|---:|---:|
+| Referenz | 2.882,77 | 1.750,45 | 9.932,00 | 5.959,73 | 1.631,91 |
+| Marktmodell | 2.913,58 | 1.764,31 | 9.954,01 | 5.869,94 | 1.447,78 |
+| Individualmodell | 2.846,28 | 1.715,13 | 9.936,79 | 5.942,63 | 1.584,30 |
+
+| Szenario | Referenz: Gewinne je Seed | Markt: Gewinne je Seed | Individual: Gewinne je Seed |
+|---|---|---|---|
+| Kurs 30 | 2902,02 / 2942,61 / 2896,60 / 2800,05 / 2872,59 | 2893,35 / 3040,32 / 2878,37 / 2855,24 / 2900,60 | 2770,99 / 2862,10 / 2875,34 / 2926,87 / 2796,10 |
+| Stark 30 | 1712,00 / 1892,01 / 1869,25 / 1694,48 / 1584,49 | 1699,32 / 1891,83 / 1857,84 / 1752,20 / 1620,37 | 1629,77 / 1848,76 / 1883,61 / 1655,55 / 1557,98 |
+| Kurs 100 | 10169,16 / 9885,12 / 9741,71 | 10018,95 / 9989,70 / 9853,38 | 10140,31 / 9933,50 / 9736,56 |
+| Stark 100 | 5897,80 / 6267,39 / 5714,01 | 5720,60 / 6262,40 / 5626,82 | 5817,42 / 6223,11 / 5787,35 |
+| Direkt 30 | 1668,49 / 1523,54 / 1636,25 / 1726,94 / 1604,34 | 1436,78 / 1509,71 / 1388,18 / 1535,60 / 1368,64 | 1442,13 / 1622,64 / 1524,12 / 1752,14 / 1580,47 |
+
+Marktmodell in drei der vier isolierten Gruppen mit leichtem Vorsprung; gegen starke Gegner über 100 Tage −1,51 % zur Referenz. Individualmodell im starken Langtest −0,29 % zur Referenz. In allen isolierten Läufen errangen alle Kandidaten Platz 1; im direkten Viererfeld gewann SchlauBot alle fünf Läufe (keine Variante Platz 1). Unter den drei Kandidaten liegt die Referenz im direkten Vergleich im Mittel vorne, Markt −11,28 %, Individual −2,92 %. Die Daten belegen noch keinen robusten Mehrwert für die zusätzlichen Parameter. Referenz bleibt bevorzugt, beide Varianten zur weiteren Forschung erhalten. Keine Aussage über den offiziellen Server oder unbekannte Gegnerfelder. 74 lokale Tests bestanden, einschließlich deaktivierter Distanzregel (exakte Referenz), synthetischer Steigungen, Fremdbeobachtung und Einzelexport.
+
+Reproduktion ab Repository-Wurzel:
+
+```bash
+python scripts/benchmark_distanztracker.py --tage 30 --seeds 1101 1102 1103 1104 1105 --szenario kurs
+python scripts/benchmark_distanztracker.py --tage 30 --seeds 1101 1102 1103 1104 1105 --szenario stark
+python scripts/benchmark_distanztracker.py --tage 100 --seeds 1201 1202 1203 --szenario kurs
+python scripts/benchmark_distanztracker.py --tage 100 --seeds 1201 1202 1203 --szenario stark
+python scripts/benchmark_distanztracker.py --tage 30 --seeds 1301 1302 1303 1304 1305 --szenario direkt
+```
